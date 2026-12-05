@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>DUET: Winter Solstice</title>
+<title>DUET: Winter Solstice v2</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Montserrat:wght@200;300;400;500&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Montserrat:wght@200;300;400;500;600&display=swap');
 
   * {
     box-sizing: border-box;
@@ -31,6 +31,9 @@
     height: 100%;
   }
 
+  /* ==========================================
+     MINIMALIST APPLE/DUET HUD
+     ========================================== */
   #ui-layer {
     position: fixed;
     inset: 0;
@@ -38,7 +41,7 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: 24px 28px;
+    padding: 20px 24px;
     z-index: 10;
   }
 
@@ -47,54 +50,68 @@
     justify-content: space-between;
     align-items: center;
     width: 100%;
+    gap: 12px;
   }
 
   .hud-pill {
-    background: rgba(10, 22, 42, 0.55);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(10, 22, 42, 0.58);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 999px;
-    padding: 8px 18px;
-    font-size: 13px;
-    font-weight: 400;
-    letter-spacing: 1.8px;
+    padding: 8px 16px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 1.6px;
     text-transform: uppercase;
-    color: rgba(240, 246, 252, 0.9);
+    color: rgba(240, 246, 252, 0.92);
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 10px;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
   }
 
   .hud-accent {
     color: #ffd166;
-    font-weight: 500;
+    font-weight: 600;
   }
 
   .icon-btn {
     pointer-events: auto;
-    background: rgba(10, 22, 42, 0.6);
-    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(10, 22, 42, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.18);
     color: #f0f6fc;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
+    height: 38px;
+    min-width: 38px;
+    padding: 0 12px;
+    border-radius: 999px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 6px;
     cursor: pointer;
-    transition: all 0.25s ease;
-    font-size: 16px;
-    backdrop-filter: blur(8px);
+    transition: all 0.22s ease;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
   }
 
   .icon-btn:hover {
     background: rgba(255, 209, 102, 0.18);
-    border-color: rgba(255, 209, 102, 0.6);
-    transform: scale(1.06);
+    border-color: rgba(255, 209, 102, 0.65);
+    transform: translateY(-1px);
   }
 
+  .icon-btn:active {
+    transform: scale(0.96);
+  }
+
+  /* ==========================================
+     MAIN MENU OVERLAY & 12-CHAPTER GRID
+     ========================================== */
   #overlay {
     position: fixed;
     inset: 0;
@@ -103,10 +120,13 @@
     align-items: center;
     justify-content: center;
     text-align: center;
-    padding: 24px;
+    padding: 20px;
     z-index: 20;
-    background: radial-gradient(circle at center, rgba(6, 15, 32, 0.45) 0%, rgba(3, 8, 18, 0.86) 100%);
-    transition: opacity 0.5s ease, visibility 0.5s ease;
+    background: radial-gradient(circle at center, rgba(6, 15, 32, 0.48) 0%, rgba(3, 8, 18, 0.88) 100%);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    transition: opacity 0.45s ease, visibility 0.45s ease;
+    overflow-y: auto;
   }
 
   #overlay.hidden {
@@ -120,96 +140,165 @@
     letter-spacing: 5px;
     text-transform: uppercase;
     color: #ffd166;
-    margin-bottom: 12px;
-    opacity: 0.9;
+    margin-bottom: 8px;
+    opacity: 0.92;
   }
 
   h1 {
     font-family: 'Cinzel', Georgia, serif;
-    font-size: clamp(42px, 8vw, 76px);
+    font-size: clamp(38px, 7vw, 68px);
     font-weight: 600;
     letter-spacing: 14px;
     text-indent: 14px;
-    background: linear-gradient(180deg, #ffffff 0%, #bce0fd 60%, #ffd166 100%);
+    background: linear-gradient(180deg, #ffffff 0%, #bce0fd 58%, #ffd166 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
-    filter: drop-shadow(0 6px 24px rgba(120, 200, 255, 0.25));
-    margin-bottom: 10px;
+    filter: drop-shadow(0 6px 24px rgba(120, 200, 255, 0.28));
+    margin-bottom: 8px;
   }
 
   .subtitle {
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 300;
-    letter-spacing: 3px;
+    letter-spacing: 2.5px;
     text-transform: uppercase;
-    color: rgba(215, 232, 248, 0.72);
-    margin-bottom: 42px;
-    max-width: 520px;
-    line-height: 1.7;
+    color: rgba(215, 232, 248, 0.75);
+    margin-bottom: 24px;
+    max-width: 500px;
+    line-height: 1.6;
   }
 
   .menu-buttons {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 12px;
     width: 100%;
-    max-width: 290px;
+    max-width: 310px;
+    margin-bottom: 24px;
   }
 
   .btn {
     pointer-events: auto;
-    padding: 15px 28px;
+    padding: 14px 26px;
     border-radius: 999px;
     border: 1px solid rgba(255, 255, 255, 0.22);
-    background: rgba(14, 30, 56, 0.65);
+    background: rgba(14, 30, 56, 0.68);
     color: #ffffff;
     font-family: 'Montserrat', sans-serif;
-    font-size: 13px;
-    font-weight: 400;
-    letter-spacing: 3px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 2.8px;
     text-transform: uppercase;
     cursor: pointer;
-    transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     backdrop-filter: blur(10px);
   }
 
   .btn:hover {
-    background: rgba(255, 209, 102, 0.16);
+    background: rgba(255, 209, 102, 0.18);
     border-color: #ffd166;
-    box-shadow: 0 0 28px rgba(255, 209, 102, 0.28);
+    box-shadow: 0 0 26px rgba(255, 209, 102, 0.3);
     transform: translateY(-2px);
   }
 
   .btn-primary {
-    background: linear-gradient(135deg, rgba(255, 209, 102, 0.25), rgba(56, 189, 248, 0.22));
+    background: linear-gradient(135deg, rgba(255, 209, 102, 0.26), rgba(56, 189, 248, 0.24));
+    border-color: rgba(255, 209, 102, 0.72);
+  }
+
+  /* 12-Chapter Selection Grid */
+  .chapters-section {
+    width: 100%;
+    max-width: 420px;
+    margin-bottom: 22px;
+  }
+
+  .chapters-header {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: rgba(200, 220, 245, 0.65);
+    margin-bottom: 12px;
+  }
+
+  .chapter-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+    width: 100%;
+  }
+
+  .chapter-btn {
+    pointer-events: auto;
+    aspect-ratio: 1;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(12, 26, 50, 0.65);
+    color: #e2e8f0;
+    font-family: 'Cinzel', Georgia, serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    transition: all 0.22s ease;
+  }
+
+  .chapter-btn:hover {
+    border-color: #38bdf8;
+    background: rgba(56, 189, 248, 0.2);
+    transform: translateY(-2px);
+  }
+
+  .chapter-btn.completed {
     border-color: rgba(255, 209, 102, 0.65);
+    background: rgba(255, 209, 102, 0.14);
+    color: #ffd166;
+  }
+
+  .chapter-btn.completed::after {
+    content: '★';
+    font-size: 9px;
+    position: absolute;
+    bottom: 4px;
+    color: #ffd166;
+  }
+
+  .chapter-btn.current {
+    box-shadow: 0 0 16px rgba(56, 189, 248, 0.4);
+    border-color: #7dd3fc;
   }
 
   .controls-hint {
-    margin-top: 38px;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 300;
-    letter-spacing: 1.5px;
+    letter-spacing: 1.4px;
     color: rgba(200, 220, 240, 0.55);
     display: flex;
-    gap: 24px;
+    gap: 18px;
     flex-wrap: wrap;
     justify-content: center;
   }
 
   .key-cap {
     display: inline-block;
-    padding: 2px 8px;
+    padding: 2px 7px;
     border: 1px solid rgba(255, 255, 255, 0.25);
     border-radius: 5px;
-    font-size: 11px;
-    margin: 0 3px;
+    font-size: 10px;
+    margin: 0 2px;
     color: #ffd166;
   }
 
+  /* ==========================================
+     STAGE QUOTE BANNER & TOUCH ZONES
+     ========================================== */
   #quote-banner {
     position: fixed;
-    top: 26%;
+    top: 25%;
     left: 50%;
     transform: translate(-50%, -50%);
     text-align: center;
@@ -218,7 +307,7 @@
     width: 90%;
     max-width: 640px;
     opacity: 0;
-    transition: opacity 0.8s ease;
+    transition: opacity 0.65s ease;
   }
 
   #quote-banner.visible {
@@ -230,17 +319,17 @@
     letter-spacing: 4px;
     text-transform: uppercase;
     color: #ffd166;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }
 
   .quote-text {
     font-family: 'Cinzel', Georgia, serif;
-    font-size: clamp(18px, 3.2vw, 26px);
+    font-size: clamp(17px, 3vw, 24px);
     font-weight: 400;
-    letter-spacing: 2px;
-    color: rgba(255, 255, 255, 0.94);
-    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.65);
-    line-height: 1.5;
+    letter-spacing: 1.8px;
+    color: rgba(255, 255, 255, 0.95);
+    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.7);
+    line-height: 1.45;
   }
 
   #touch-zones {
@@ -255,7 +344,7 @@
     flex: 1;
     height: 100%;
     opacity: 0;
-    transition: opacity 0.2s ease;
+    transition: opacity 0.18s ease;
   }
 
   .touch-zone.left.active {
@@ -285,34 +374,42 @@
       <span>•</span>
       <span id="hud-progress">0%</span>
     </div>
-    <div style="display:flex; gap:10px; align-items:center;">
+    <div style="display:flex; gap:8px; align-items:center;">
       <div class="hud-pill" id="hud-right">
         <span>★ <span class="hud-accent" id="hud-stars">0</span></span>
         <span id="hud-combo-wrap" style="display:none;">• <span class="hud-accent" id="hud-combo">x1</span></span>
       </div>
-      <button class="icon-btn" id="btn-audio" title="Звук и музыка">♪</button>
-      <button class="icon-btn" id="btn-menu" title="В меню" style="display:none;">☰</button>
+      <button class="icon-btn" id="btn-melody" title="Сменить гармонию эмбиента">✦ <span id="melody-label">СОН</span></button>
+      <button class="icon-btn" id="btn-audio" title="Включить / выключить звук">♪</button>
+      <button class="icon-btn" id="btn-menu" title="В главное меню" style="display:none;">☰</button>
     </div>
   </div>
 </div>
 
 <div id="quote-banner">
-  <div class="stage-label" id="quote-stage">ГЛАВА I • ТИХИЙ СНЕГОПАД</div>
+  <div class="stage-label" id="quote-stage">ГЛАВА I • ПЕРВЫЙ СНЕГ</div>
   <div class="quote-text" id="quote-text">«Два огонька в зимней ночи вращаются в едином такте.»</div>
 </div>
 
 <div id="overlay">
-  <div class="title-badge">Новогоднее издание</div>
+  <div class="title-badge">Winter Solstice v2</div>
   <h1>DUET</h1>
   <div class="subtitle">Синхронный танец двух рождественских огней сквозь ледяной лабиринт зимнего солнцестояния</div>
+
   <div class="menu-buttons">
-    <button class="btn btn-primary" id="btn-campaign">Зимняя история (12 глав)</button>
+    <button class="btn btn-primary" id="btn-continue">Продолжить (Глава I)</button>
     <button class="btn" id="btn-endless">Бесконечная вьюга</button>
   </div>
+
+  <div class="chapters-section">
+    <div class="chapters-header">Выбор главы (12 этапов)</div>
+    <div class="chapter-grid" id="chapter-grid"></div>
+  </div>
+
   <div class="controls-hint">
     <span><span class="key-cap">←</span> / <span class="key-cap">A</span> Влево</span>
     <span><span class="key-cap">→</span> / <span class="key-cap">D</span> Вправо</span>
-    <span>Касание краёв экрана на смартфоне</span>
+    <span>Касание левой / правой стороны экрана</span>
   </div>
 </div>
 
@@ -323,9 +420,12 @@
 
   // UI Elements
   const overlay = document.getElementById('overlay');
-  const btnCampaign = document.getElementById('btn-campaign');
+  const btnContinue = document.getElementById('btn-continue');
   const btnEndless = document.getElementById('btn-endless');
+  const chapterGrid = document.getElementById('chapter-grid');
   const btnAudio = document.getElementById('btn-audio');
+  const btnMelody = document.getElementById('btn-melody');
+  const melodyLabel = document.getElementById('melody-label');
   const btnMenu = document.getElementById('btn-menu');
   const hudMode = document.getElementById('hud-mode');
   const hudProgress = document.getElementById('hud-progress');
@@ -350,10 +450,26 @@
   window.addEventListener('resize', resize);
   resize();
 
+  // Safe rounded rectangle path helper (zero dependency on native ctx.roundRect)
+  function drawRoundRect(c, x, y, w, h, r) {
+    const rad = Math.max(0, Math.min(r, Math.abs(w) * 0.5, Math.abs(h) * 0.5));
+    c.beginPath();
+    c.moveTo(x + rad, y);
+    c.lineTo(x + w - rad, y);
+    c.quadraticCurveTo(x + w, y, x + w, y + rad);
+    c.lineTo(x + w, y + h - rad);
+    c.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+    c.lineTo(x + rad, y + h);
+    c.quadraticCurveTo(x, y + h, x, y + h - rad);
+    c.lineTo(x, y + rad);
+    c.quadraticCurveTo(x, y, x + rad, y);
+    c.closePath();
+  }
+
   // ==========================================
-  // PROCEDURAL WINTER AMBIENT & CELESTA ENGINE
+  // NEOCLASSICAL WINTER AMBIENT ENGINE (WEB AUDIO)
   // ==========================================
-  class WinterAudio {
+  class NeoclassicalWinterAudio {
     constructor() {
       this.ctx = null;
       this.muted = false;
@@ -361,14 +477,55 @@
       this.step = 0;
       this.timer = null;
       this.master = null;
-      this.delayNode = null;
-      // Peaceful Fmaj9 -> Dm9 -> Bbmaj7 -> C6sus4 arpeggio frequencies (Hz)
-      this.chords = [
-        { pad: [174.61, 220.00, 261.63, 329.63], arp: [523.25, 659.25, 783.99, 659.25, 880.00, 783.99, 659.25, 523.25] },
-        { pad: [146.83, 174.61, 220.00, 261.63], arp: [440.00, 523.25, 659.25, 523.25, 698.46, 659.25, 523.25, 440.00] },
-        { pad: [116.54, 174.61, 220.00, 293.66], arp: [466.16, 587.33, 698.46, 880.00, 783.99, 698.46, 587.33, 466.16] },
-        { pad: [130.81, 196.00, 261.63, 293.66], arp: [523.25, 587.33, 783.99, 880.00, 1046.50, 880.00, 783.99, 587.33] }
+      this.reverbNode = null;
+      this.delayLeft = null;
+      this.delayRight = null;
+      this.progressionIdx = 0;
+
+      // 3 calm winter harmonic progressions (Felt Piano + Sub Bass + Crystal Bells)
+      this.progressions = [
+        {
+          name: 'СОН',
+          chords: [
+            { bass: 65.41, pad: [130.81, 196.00, 246.94, 293.66], melody: [392.00, 493.88, 587.33, 659.25, 587.33, 493.88, 392.00, 329.63] }, // Cmaj9
+            { bass: 55.00, pad: [110.00, 164.81, 220.00, 246.94], melody: [329.63, 392.00, 493.88, 523.25, 493.88, 392.00, 329.63, 293.66] }, // Am9
+            { bass: 43.65, pad: [87.31, 130.81, 174.61, 220.00],  melody: [349.23, 440.00, 523.25, 659.25, 523.25, 440.00, 349.23, 329.63] }, // Fmaj7
+            { bass: 49.00, pad: [98.00, 146.83, 196.00, 246.94],  melody: [293.66, 392.00, 493.88, 587.33, 493.88, 392.00, 329.63, 293.66] }  // G6sus4
+          ]
+        },
+        {
+          name: 'СИЯНИЕ',
+          chords: [
+            { bass: 73.42, pad: [146.83, 220.00, 261.63, 329.63], melody: [440.00, 523.25, 659.25, 783.99, 659.25, 523.25, 440.00, 392.00] }, // Dm9
+            { bass: 58.27, pad: [116.54, 174.61, 220.00, 293.66], melody: [349.23, 440.00, 587.33, 698.46, 587.33, 440.00, 349.23, 329.63] }, // Bbmaj7
+            { bass: 43.65, pad: [87.31, 130.81, 174.61, 220.00],  melody: [329.63, 440.00, 523.25, 659.25, 523.25, 440.00, 392.00, 349.23] }, // Fmaj7
+            { bass: 65.41, pad: [130.81, 196.00, 261.63, 293.66], melody: [392.00, 523.25, 587.33, 783.99, 659.25, 587.33, 523.25, 392.00] }  // Csus2
+          ]
+        },
+        {
+          name: 'ЗВЕЗДЫ',
+          chords: [
+            { bass: 82.41, pad: [164.81, 246.94, 293.66, 392.00], melody: [493.88, 587.33, 739.99, 783.99, 739.99, 587.33, 493.88, 440.00] }, // Em9
+            { bass: 65.41, pad: [130.81, 196.00, 246.94, 329.63], melody: [392.00, 493.88, 659.25, 783.99, 659.25, 493.88, 392.00, 369.99] }, // Cmaj7
+            { bass: 49.00, pad: [98.00, 146.83, 196.00, 246.94],  melody: [369.99, 440.00, 587.33, 739.99, 587.33, 440.00, 369.99, 329.63] }, // Gmaj7
+            { bass: 73.42, pad: [146.83, 220.00, 277.18, 329.63], melody: [329.63, 440.00, 554.37, 659.25, 554.37, 440.00, 329.63, 293.66] }  // Dadd9
+          ]
+        }
       ];
+    }
+
+    createHallImpulse(duration = 2.8, decay = 2.6) {
+      const rate = this.ctx.sampleRate;
+      const length = Math.floor(rate * duration);
+      const impulse = this.ctx.createBuffer(2, length, rate);
+      for (let ch = 0; ch < 2; ch++) {
+        const data = impulse.getChannelData(ch);
+        for (let i = 0; i < length; i++) {
+          const env = Math.pow(1 - i / length, decay);
+          data[i] = (Math.random() * 2 - 1) * env;
+        }
+      }
+      return impulse;
     }
 
     init() {
@@ -380,200 +537,318 @@
       this.ctx = new AudioCtx();
 
       this.master = this.ctx.createGain();
-      this.master.gain.value = this.muted ? 0 : 0.38;
+      this.master.gain.value = this.muted ? 0 : 0.42;
 
-      // Warm stereo-like feedback delay for winter space
-      this.delayNode = this.ctx.createDelay(1.0);
-      this.delayNode.delayTime.value = 0.42;
-      const feedback = this.ctx.createGain();
-      feedback.gain.value = 0.36;
+      // Procedural Concert Hall Convolver Reverb
+      this.reverbNode = this.ctx.createConvolver();
+      this.reverbNode.buffer = this.createHallImpulse(2.9, 2.5);
+      const reverbGain = this.ctx.createGain();
+      reverbGain.gain.value = 0.42;
+
+      // Stereo Ping-Pong Delay for Crystal Bells
+      this.delayLeft = this.ctx.createDelay(1.0);
+      this.delayRight = this.ctx.createDelay(1.0);
+      this.delayLeft.delayTime.value = 0.38;
+      this.delayRight.delayTime.value = 0.57;
+
+      const fbLeft = this.ctx.createGain();
+      const fbRight = this.ctx.createGain();
+      fbLeft.gain.value = 0.32;
+      fbRight.gain.value = 0.32;
+
       const delayFilter = this.ctx.createBiquadFilter();
       delayFilter.type = 'lowpass';
-      delayFilter.frequency.value = 1600;
+      delayFilter.frequency.value = 1450;
 
-      this.delayNode.connect(delayFilter);
-      delayFilter.connect(feedback);
-      feedback.connect(this.delayNode);
+      const merger = this.ctx.createChannelMerger(2);
+      this.delayLeft.connect(fbLeft);
+      fbLeft.connect(this.delayRight);
+      this.delayRight.connect(fbRight);
+      fbRight.connect(this.delayLeft);
+
+      this.delayLeft.connect(merger, 0, 0);
+      this.delayRight.connect(merger, 0, 1);
+      merger.connect(delayFilter);
       delayFilter.connect(this.master);
 
+      this.reverbNode.connect(reverbGain);
+      reverbGain.connect(this.master);
       this.master.connect(this.ctx.destination);
-      this.startMusicLoop();
+
+      this.startLoop();
+    }
+
+    cycleProgression() {
+      this.init();
+      this.progressionIdx = (this.progressionIdx + 1) % this.progressions.length;
+      melodyLabel.textContent = this.progressions[this.progressionIdx].name;
+      this.playCrystalBell(880, 1.2, 0.045);
     }
 
     toggleMute() {
       this.init();
       this.muted = !this.muted;
       if (this.master) {
-        this.master.gain.setTargetAtTime(this.muted ? 0 : 0.38, this.ctx.currentTime, 0.08);
+        this.master.gain.setTargetAtTime(this.muted ? 0 : 0.42, this.ctx.currentTime, 0.08);
       }
       btnAudio.textContent = this.muted ? '✕' : '♪';
       btnAudio.style.opacity = this.muted ? '0.55' : '1';
     }
 
-    startMusicLoop() {
+    startLoop() {
       if (this.isPlaying) return;
       this.isPlaying = true;
-      const beatMs = 460; // ~65 BPM calm winter tempo
+      const stepMs = 520; // Calm ~58 BPM neoclassical winter tempo
       const tick = () => {
         if (!this.ctx) return;
         if (!this.muted && this.ctx.state === 'running') {
-          const chordIdx = Math.floor(this.step / 8) % this.chords.length;
+          const prog = this.progressions[this.progressionIdx];
+          const chordIdx = Math.floor(this.step / 8) % prog.chords.length;
           const noteIdx = this.step % 8;
-          const chord = this.chords[chordIdx];
+          const chord = prog.chords[chordIdx];
 
-          // Every 8 steps trigger soft warm pad chord
+          // Trigger warm sub-bass & felt piano chord every 8 steps
           if (noteIdx === 0) {
-            this.playPadChord(chord.pad, 3.8);
+            this.playSubBass(chord.bass, 4.1);
+            this.playFeltChord(chord.pad, 4.2);
           }
-          // Play gentle celesta / music-box bell note
-          const freq = chord.arp[noteIdx];
-          if (freq && (noteIdx % 2 === 0 || Math.random() > 0.32)) {
-            this.playCelesta(freq, 1.8, 0.085);
+
+          // Gentle felt piano melody arpeggio
+          const freq = chord.melody[noteIdx];
+          if (freq) {
+            this.playFeltPianoNote(freq, 2.4, noteIdx % 2 === 0 ? 0.085 : 0.06);
+          }
+
+          // Sparse high crystal chime on beats 2 and 6
+          if ((noteIdx === 2 || noteIdx === 6) && Math.random() > 0.25) {
+            this.playCrystalBell(freq * 2, 1.9, 0.032);
           }
         }
         this.step++;
-        this.timer = setTimeout(tick, beatMs);
+        this.timer = setTimeout(tick, stepMs);
       };
       tick();
     }
 
-    playPadChord(freqs, duration) {
+    playSubBass(freq, duration) {
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.14, now + 0.65);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      osc.connect(gain);
+      gain.connect(this.master);
+      osc.start(now);
+      osc.stop(now + duration + 0.05);
+    }
+
+    playFeltChord(freqs, duration) {
       const now = this.ctx.currentTime;
       freqs.forEach((f, idx) => {
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
+        const osc1 = this.ctx.createOscillator();
+        const osc2 = this.ctx.createOscillator();
         const filter = this.ctx.createBiquadFilter();
+        const gain = this.ctx.createGain();
 
-        osc.type = idx === 0 ? 'sine' : 'triangle';
-        osc.frequency.setValueAtTime(f, now);
-        osc.detune.setValueAtTime((idx % 2 === 0 ? 4 : -4), now);
+        // Warm detuned chorus felt-piano pad
+        osc1.type = 'triangle';
+        osc2.type = 'sine';
+        osc1.frequency.setValueAtTime(f, now);
+        osc2.frequency.setValueAtTime(f, now);
+        osc1.detune.setValueAtTime(-5 + idx * 2, now);
+        osc2.detune.setValueAtTime(5 - idx * 2, now);
 
         filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(620, now);
+        filter.frequency.setValueAtTime(480, now);
 
         gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(idx === 0 ? 0.07 : 0.032, now + 1.1);
+        gain.gain.linearRampToValueAtTime(0.036, now + 0.9);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
-        osc.connect(filter);
+        osc1.connect(filter);
+        osc2.connect(filter);
         filter.connect(gain);
         gain.connect(this.master);
+        gain.connect(this.reverbNode);
 
-        osc.start(now);
-        osc.stop(now + duration + 0.05);
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + duration + 0.05);
+        osc2.stop(now + duration + 0.05);
       });
     }
 
-    playCelesta(freq, duration = 1.5, volume = 0.09) {
+    playFeltPianoNote(freq, duration = 2.2, volume = 0.08) {
+      const now = this.ctx.currentTime;
+      const oscA = this.ctx.createOscillator();
+      const oscB = this.ctx.createOscillator();
+      const filter = this.ctx.createBiquadFilter();
+      const gain = this.ctx.createGain();
+
+      oscA.type = 'triangle';
+      oscB.type = 'sine';
+      oscA.frequency.setValueAtTime(freq, now);
+      oscB.frequency.setValueAtTime(freq * 0.5, now); // Subtle warm lower octave body
+      oscA.detune.setValueAtTime(3.5, now);
+
+      const subGain = this.ctx.createGain();
+      subGain.gain.value = 0.28;
+
+      // Soft felt hammer lowpass envelope
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(920, now);
+      filter.frequency.exponentialRampToValueAtTime(340, now + duration);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(volume, now + 0.045);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      oscA.connect(filter);
+      oscB.connect(subGain);
+      subGain.connect(filter);
+      filter.connect(gain);
+
+      gain.connect(this.master);
+      gain.connect(this.reverbNode);
+
+      oscA.start(now);
+      oscB.start(now);
+      oscA.stop(now + duration + 0.05);
+      oscB.stop(now + duration + 0.05);
+    }
+
+    playCrystalBell(freq, duration = 1.6, volume = 0.045) {
       const now = this.ctx.currentTime;
       const osc = this.ctx.createOscillator();
-      const overtone = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
 
       osc.type = 'sine';
       osc.frequency.setValueAtTime(freq, now);
 
-      overtone.type = 'sine';
-      overtone.frequency.setValueAtTime(freq * 2, now);
-      const overGain = this.ctx.createGain();
-      overGain.gain.value = 0.18;
-
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(volume, now + 0.02);
+      gain.gain.linearRampToValueAtTime(volume, now + 0.015);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
       osc.connect(gain);
-      overtone.connect(overGain);
-      overGain.connect(gain);
-
-      gain.connect(this.master);
-      gain.connect(this.delayNode);
+      gain.connect(this.reverbNode);
+      gain.connect(this.delayLeft);
 
       osc.start(now);
-      overtone.start(now);
       osc.stop(now + duration + 0.05);
-      overtone.stop(now + duration + 0.05);
     }
 
     playStar() {
       if (!this.ctx || this.muted) return;
-      this.playCelesta(1046.50, 0.9, 0.11);
-      setTimeout(() => this.playCelesta(1318.51, 1.1, 0.09), 70);
+      this.playCrystalBell(1046.50, 1.1, 0.065);
+      setTimeout(() => this.playCrystalBell(1318.51, 1.3, 0.055), 80);
     }
 
     playNearMiss() {
       if (!this.ctx || this.muted) return;
-      this.playCelesta(880.00, 0.65, 0.065);
+      this.playCrystalBell(783.99, 0.8, 0.04);
     }
 
     playCrash() {
       if (!this.ctx || this.muted) return;
       const now = this.ctx.currentTime;
-      // Crystalline ice shatter + low thud
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
       osc.type = 'triangle';
-      osc.frequency.setValueAtTime(140, now);
-      osc.frequency.exponentialRampToValueAtTime(38, now + 0.45);
-      gain.gain.setValueAtTime(0.28, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+      osc.frequency.setValueAtTime(125, now);
+      osc.frequency.exponentialRampToValueAtTime(34, now + 0.42);
+      gain.gain.setValueAtTime(0.24, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
       osc.connect(gain);
       gain.connect(this.master);
       osc.start(now);
-      osc.stop(now + 0.5);
+      osc.stop(now + 0.48);
 
-      [1480, 1760, 2093, 2349].forEach((f, i) => {
-        setTimeout(() => this.playCelesta(f, 0.45, 0.05), i * 28);
+      [1318.5, 1567.9, 1975.5].forEach((f, i) => {
+        setTimeout(() => this.playCrystalBell(f, 0.55, 0.03), i * 35);
       });
+    }
+
+    playRewindWhoosh() {
+      if (!this.ctx || this.muted) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const filter = this.ctx.createBiquadFilter();
+      const gain = this.ctx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(220, now);
+      osc.frequency.exponentialRampToValueAtTime(520, now + 0.5);
+
+      filter.type = 'lowpass';
+      filter.frequency.value = 700;
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.07, now + 0.25);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.reverbNode);
+      osc.start(now);
+      osc.stop(now + 0.58);
     }
 
     playStageClear() {
       if (!this.ctx || this.muted) return;
-      const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+      const notes = [523.25, 659.25, 783.99, 987.77, 1318.51];
       notes.forEach((f, i) => {
-        setTimeout(() => this.playCelesta(f, 1.6, 0.1), i * 110);
+        setTimeout(() => this.playFeltPianoNote(f, 2.2, 0.075), i * 120);
       });
     }
   }
 
-  const audio = new WinterAudio();
+  const audio = new NeoclassicalWinterAudio();
 
   // ==========================================
-  // GAME STATE & CONFIGURATION
+  // GAME STATE & PERSISTENCE
   // ==========================================
   const STATE = {
     MENU: 0,
     INTRO: 1,
     PLAYING: 2,
-    CRASHING: 3,
-    COMPLETE: 4
+    EXPLODING: 3,
+    REWINDING: 4,
+    COMPLETE: 5
   };
 
   let gameState = STATE.MENU;
   let gameMode = 'campaign'; // 'campaign' | 'endless'
-  let currentStageIdx = 0;
+  let currentStageIdx = Number(localStorage.getItem('duet_v2_current_stage') || 0);
+  let completedStages = JSON.parse(localStorage.getItem('duet_v2_completed') || '[]');
+  let starsCollected = Number(localStorage.getItem('duet_v2_stars') || 0);
+  let bestEndless = Number(localStorage.getItem('duet_v2_endless_best') || 0);
+
   let angle = 0;
   let angularVel = 0;
   let inputLeft = false;
   let inputRight = false;
 
-  let starsCollected = Number(localStorage.getItem('duet_winter_stars') || 0);
-  let bestEndless = Number(localStorage.getItem('duet_winter_best') || 0);
   let combo = 1;
   let score = 0;
   let introTimer = 0;
-  let crashTimer = 0;
+  let stateTimer = 0;
+  let rewindStartProgress = 0;
+  let rewindStartAngle = 0;
   let shakeIntensity = 0;
   let globalTime = 0;
   let stageProgress = 0;
-  let stageLength = 2400;
-  let cameraY = 0;
+  let stageLength = 2200;
   let windForce = 0;
+  let proximityDanger = 0; // 0..1 proximity glow arc on ring
 
-  // Orbs configuration
   const ORB_COLORS = {
-    cyan: { main: '#38bdf8', light: '#e0f2fe', dark: '#0369a1', glow: 'rgba(56, 189, 248, 0.55)' },
-    ruby: { main: '#fb7185', light: '#ffe4e6', dark: '#be123c', glow: 'rgba(251, 113, 133, 0.55)' }
+    cyan: { main: '#38bdf8', light: '#e0f2fe', dark: '#0369a1', glow: 'rgba(56, 189, 248, 0.6)' },
+    ruby: { main: '#fb7185', light: '#ffe4e6', dark: '#be123c', glow: 'rgba(251, 113, 133, 0.6)' }
   };
 
   let trails = { cyan: [], ruby: [] };
@@ -581,41 +856,41 @@
   let collectibles = [];
   let particles = [];
   let floatingTexts = [];
-  let paintSplats = []; // Persistent impact marks per stage attempt
+  let paintSplats = []; // Persistent impact marks on blocks
 
-  // Background Parallax Layers
-  const bgStars = Array.from({ length: 75 }, () => ({
+  // Background Parallax Stars & Snow
+  const bgStars = Array.from({ length: 80 }, () => ({
     x: Math.random(),
     y: Math.random() * 0.72,
     r: 0.6 + Math.random() * 1.5,
     phase: Math.random() * Math.PI * 2,
-    speed: 0.8 + Math.random() * 1.5
+    speed: 0.8 + Math.random() * 1.4
   }));
 
-  const snowflakes = Array.from({ length: 110 }, (_, i) => {
-    const layer = i < 45 ? 0 : (i < 90 ? 1 : 2); // 0: far, 1: mid, 2: near bokeh
+  const snowflakes = Array.from({ length: 115 }, (_, i) => {
+    const layer = i < 45 ? 0 : (i < 95 ? 1 : 2);
     return {
       x: Math.random() * 2000,
       y: Math.random() * 1200,
       layer,
       r: layer === 0 ? (1 + Math.random() * 1.2) : (layer === 1 ? (2 + Math.random() * 1.8) : (4.5 + Math.random() * 3.5)),
-      speedY: layer === 0 ? (18 + Math.random() * 16) : (layer === 1 ? (36 + Math.random() * 24) : (65 + Math.random() * 35)),
+      speedY: layer === 0 ? (18 + Math.random() * 16) : (layer === 1 ? (36 + Math.random() * 22) : (64 + Math.random() * 32)),
       swayAmp: 12 + layer * 14,
-      swayFreq: 0.6 + Math.random() * 0.9,
+      swayFreq: 0.6 + Math.random() * 0.8,
       phase: Math.random() * Math.PI * 2,
       alpha: layer === 0 ? 0.35 : (layer === 1 ? 0.68 : 0.22)
     };
   });
 
   // ==========================================
-  // 12 HAND-CRAFTED WINTER CHAPTERS
+  // 12 WINTER CHAPTERS (7 OBSTACLE TYPES)
   // ==========================================
   const STAGES = [
     {
       name: 'ГЛАВА I • ПЕРВЫЙ СНЕГ',
       quote: '«Два огонька в зимней ночи вращаются в едином такте.»',
       biome: 'starlight',
-      speed: 225,
+      speed: 230,
       wind: 0,
       build: (cx, r) => [
         { type: 'block', x: cx - r * 1.35, y: -320, w: r * 1.15, h: 34, starX: cx + r * 0.85, starY: -320 },
@@ -628,7 +903,7 @@
       name: 'ГЛАВА II • ЛЕДЯНОЕ ЗЕРКАЛО',
       quote: '«Чтобы пройти сквозь стужу, нужно научиться уступать друг другу.»',
       biome: 'starlight',
-      speed: 240,
+      speed: 242,
       wind: 0,
       build: (cx, r) => [
         { type: 'center', x: cx - r * 0.42, y: -340, w: r * 0.84, h: 36, starX: cx - r * 1.15, starY: -340 },
@@ -641,12 +916,12 @@
       name: 'ГЛАВА III • ДЫХАНИЕ ПУЛЬСА',
       quote: '«Даже замерзший лед помнит ритм живого сердца.»',
       biome: 'aurora',
-      speed: 245,
+      speed: 248,
       wind: 0,
       build: (cx, r) => [
-        { type: 'pulse', x: cx - r * 0.45, y: -340, w: r * 0.9, h: 36, pulseAmp: 0.28, starX: cx, starY: -520 },
+        { type: 'pulse', x: cx - r * 0.45, y: -340, w: r * 0.9, h: 36, pulseAmp: 0.26, starX: cx, starY: -520 },
         { type: 'block', x: cx - r * 1.4, y: -720, w: r * 1.15, h: 34 },
-        { type: 'pulse', x: cx + r * 0.15, y: -1080, w: r * 1.15, h: 34, pulseAmp: 0.26, starX: cx - r * 0.85, starY: -1080 },
+        { type: 'pulse', x: cx + r * 0.15, y: -1080, w: r * 1.15, h: 34, pulseAmp: 0.24, starX: cx - r * 0.85, starY: -1080 },
         { type: 'center', x: cx - r * 0.46, y: -1460, w: r * 0.92, h: 36 }
       ]
     },
@@ -654,7 +929,7 @@
       name: 'ГЛАВА IV • МАЯТНИК ВЬЮГИ',
       quote: '«Не борись с движением — стань его частью.»',
       biome: 'aurora',
-      speed: 255,
+      speed: 256,
       wind: 0,
       build: (cx, r) => [
         { type: 'mover', cx, y: -360, w: r * 0.95, h: 34, range: r * 0.78, freq: 1.5, phase: 0, starX: cx, starY: -540 },
@@ -667,12 +942,12 @@
       name: 'ГЛАВА V • СЕВЕРНЫЙ ВЕТЕР',
       quote: '«Когда ветер сбивает с пути, держи курс еще бережнее.»',
       biome: 'blizzard',
-      speed: 250,
-      wind: 26,
+      speed: 254,
+      wind: 24,
       build: (cx, r) => [
         { type: 'block', x: cx - r * 1.35, y: -340, w: r * 1.15, h: 34, starX: cx + r * 0.85, starY: -340 },
         { type: 'center', x: cx - r * 0.44, y: -740, w: r * 0.88, h: 36 },
-        { type: 'block', x: cx + r * 0.2, y: -1140, w: r * 1.15, h: 34, starX: cx - r * 0.85, starY: -1140 },
+        { type: 'double', cx, y: -1140, barW: r * 0.65, gap: r * 0.96, h: 34, starX: cx, starY: -1140 },
         { type: 'split', gap: r * 0.92, y: -1540, h: 34 }
       ]
     },
@@ -680,39 +955,38 @@
       name: 'ГЛАВА VI • СНЕЖНАЯ МЕЛЬНИЦА',
       quote: '«В центре вихря всегда царит спокойствие.»',
       biome: 'aurora',
-      speed: 255,
+      speed: 260,
       wind: 0,
       build: (cx, r) => [
-        { type: 'spinner', x: cx, y: -420, len: r * 1.75, thick: 26, rotSpeed: 1.25, angle: 0, starX: cx, starY: -660 },
+        { type: 'spinner', x: cx, y: -420, len: r * 1.74, thick: 26, rotSpeed: 1.2, angle: 0, starX: cx, starY: -660 },
         { type: 'split', gap: r * 0.92, y: -920, h: 34 },
-        { type: 'spinner', x: cx, y: -1380, len: r * 1.8, thick: 26, rotSpeed: -1.35, angle: 0.7, starX: cx, starY: -1620 }
+        { type: 'spinner', x: cx, y: -1380, len: r * 1.78, thick: 26, rotSpeed: -1.3, angle: 0.7, starX: cx, starY: -1620 }
       ]
     },
     {
-      name: 'ГЛАВА VII • ХРУСТАЛЬНЫЙ КОРИДОР',
-      quote: '«Узкая тропа требует абсолютного доверия.»',
+      name: 'ГЛАВА VII • ДВОЙНЫЕ ВРАТА',
+      quote: '«Два барьера — одно дыхание.»',
       biome: 'crystal',
-      speed: 265,
+      speed: 266,
       wind: 0,
       build: (cx, r) => [
-        { type: 'split', gap: r * 0.85, y: -340, h: 36, starX: cx, starY: -340 },
-        { type: 'split', gap: r * 0.82, y: -680, h: 36 },
-        { type: 'pulse', x: cx - r * 0.42, y: -1060, w: r * 0.84, h: 36, pulseAmp: 0.25, starX: cx - r * 1.1, starY: -1060 },
-        { type: 'split', gap: r * 0.82, y: -1460, h: 36 },
-        { type: 'split', gap: r * 0.80, y: -1780, h: 36, starX: cx, starY: -1780 }
+        { type: 'double', cx, y: -350, barW: r * 0.66, gap: r * 0.94, h: 34, starX: cx, starY: -350 },
+        { type: 'split', gap: r * 0.85, y: -720, h: 36 },
+        { type: 'pulse', x: cx - r * 0.42, y: -1100, w: r * 0.84, h: 36, pulseAmp: 0.24, starX: cx - r * 1.1, starY: -1100 },
+        { type: 'double', cx, y: -1480, barW: r * 0.68, gap: r * 0.92, h: 34, starX: cx, starY: -1480 }
       ]
     },
     {
       name: 'ГЛАВА VIII • ТАНЕЦ ДВУХ ТЕНЕЙ',
       quote: '«Отражение и свет никогда не сталкиваются.»',
       biome: 'crystal',
-      speed: 270,
-      wind: -22,
+      speed: 272,
+      wind: -20,
       build: (cx, r) => [
-        { type: 'mover', cx, y: -360, w: r * 0.92, h: 34, range: r * 0.82, freq: 1.8, phase: 0, starX: cx, starY: -560 },
+        { type: 'mover', cx, y: -360, w: r * 0.92, h: 34, range: r * 0.82, freq: 1.75, phase: 0, starX: cx, starY: -560 },
         { type: 'block', x: cx - r * 1.4, y: -760, w: r * 1.15, h: 34 },
         { type: 'block', x: cx + r * 0.25, y: -1080, w: r * 1.15, h: 34, starX: cx - r * 0.85, starY: -1080 },
-        { type: 'spinner', x: cx, y: -1520, len: r * 1.82, thick: 26, rotSpeed: 1.45, angle: 0.2 }
+        { type: 'spinner', x: cx, y: -1520, len: r * 1.8, thick: 26, rotSpeed: 1.4, angle: 0.2 }
       ]
     },
     {
@@ -722,37 +996,37 @@
       speed: 278,
       wind: 0,
       build: (cx, r) => [
-        { type: 'pulse', x: cx - r * 1.38, y: -340, w: r * 1.1, h: 34, pulseAmp: 0.26, starX: cx + r * 0.85, starY: -340 },
-        { type: 'pulse', x: cx + r * 0.28, y: -680, w: r * 1.1, h: 34, pulseAmp: 0.26 },
-        { type: 'spinner', x: cx, y: -1120, len: r * 1.85, thick: 26, rotSpeed: -1.5, angle: 0, starX: cx, starY: -1360 },
-        { type: 'mover', cx, y: -1620, w: r * 0.95, h: 34, range: r * 0.85, freq: 1.9, phase: 1.1 }
+        { type: 'pulse', x: cx - r * 1.38, y: -340, w: r * 1.1, h: 34, pulseAmp: 0.25, starX: cx + r * 0.85, starY: -340 },
+        { type: 'pulse', x: cx + r * 0.28, y: -680, w: r * 1.1, h: 34, pulseAmp: 0.25 },
+        { type: 'spinner', x: cx, y: -1120, len: r * 1.82, thick: 26, rotSpeed: -1.45, angle: 0, starX: cx, starY: -1360 },
+        { type: 'mover', cx, y: -1620, w: r * 0.95, h: 34, range: r * 0.84, freq: 1.85, phase: 1.1 }
       ]
     },
     {
       name: 'ГЛАВА X • ВСТРЕЧНЫЙ ПОТОК',
       quote: '«Гармония рождается там, где стихии спорят.»',
       biome: 'blizzard',
-      speed: 282,
-      wind: 30,
+      speed: 284,
+      wind: 28,
       build: (cx, r) => [
         { type: 'center', x: cx - r * 0.45, y: -350, w: r * 0.9, h: 36, starX: cx + r * 1.15, starY: -350 },
-        { type: 'split', gap: r * 0.84, y: -740, h: 36 },
+        { type: 'double', cx, y: -740, barW: r * 0.68, gap: r * 0.92, h: 34 },
         { type: 'mover', cx, y: -1140, w: r * 0.95, h: 34, range: r * 0.8, freq: 1.85, phase: 0, starX: cx, starY: -1340 },
-        { type: 'spinner', x: cx, y: -1620, len: r * 1.84, thick: 26, rotSpeed: 1.5, angle: 0.4 }
+        { type: 'spinner', x: cx, y: -1620, len: r * 1.82, thick: 26, rotSpeed: 1.48, angle: 0.4 }
       ]
     },
     {
       name: 'ГЛАВА XI • ПОЛЯРНАЯ ЗВЕЗДА',
       quote: '«Почти у вершины. Дыши ровно, смотри вперед.»',
       biome: 'crystal',
-      speed: 290,
+      speed: 292,
       wind: 0,
       build: (cx, r) => [
-        { type: 'spinner', x: cx, y: -400, len: r * 1.85, thick: 26, rotSpeed: 1.55, angle: 0, starX: cx, starY: -640 },
-        { type: 'split', gap: r * 0.82, y: -900, h: 36 },
-        { type: 'pulse', x: cx - r * 0.45, y: -1280, w: r * 0.9, h: 36, pulseAmp: 0.28, starX: cx - r * 1.1, starY: -1280 },
-        { type: 'mover', cx, y: -1680, w: r * 0.96, h: 34, range: r * 0.86, freq: 2.0, phase: 0.5 },
-        { type: 'split', gap: r * 0.82, y: -2040, h: 36 }
+        { type: 'spinner', x: cx, y: -400, len: r * 1.82, thick: 26, rotSpeed: 1.5, angle: 0, starX: cx, starY: -640 },
+        { type: 'split', gap: r * 0.84, y: -900, h: 36 },
+        { type: 'pulse', x: cx - r * 0.45, y: -1280, w: r * 0.9, h: 36, pulseAmp: 0.26, starX: cx - r * 1.1, starY: -1280 },
+        { type: 'mover', cx, y: -1680, w: r * 0.96, h: 34, range: r * 0.85, freq: 1.95, phase: 0.5 },
+        { type: 'double', cx, y: -2040, barW: r * 0.7, gap: r * 0.9, h: 34 }
       ]
     },
     {
@@ -760,20 +1034,49 @@
       quote: '«Самая длинная ночь уступает место первому рассвету.»',
       biome: 'aurora',
       speed: 298,
-      wind: 18,
+      wind: 16,
       build: (cx, r) => [
         { type: 'block', x: cx - r * 1.38, y: -340, w: r * 1.14, h: 34, starX: cx + r * 0.85, starY: -340 },
         { type: 'block', x: cx + r * 0.24, y: -660, w: r * 1.14, h: 34 },
-        { type: 'spinner', x: cx, y: -1080, len: r * 1.86, thick: 26, rotSpeed: -1.6, angle: 0.3, starX: cx, starY: -1320 },
-        { type: 'mover', cx, y: -1580, w: r * 0.95, h: 34, range: r * 0.85, freq: 2.05, phase: 0 },
-        { type: 'split', gap: r * 0.80, y: -1960, h: 36, starX: cx, starY: -1960 },
-        { type: 'spinner', x: cx, y: -2380, len: r * 1.88, thick: 26, rotSpeed: 1.65, angle: 1.0 }
+        { type: 'spinner', x: cx, y: -1080, len: r * 1.84, thick: 26, rotSpeed: -1.55, angle: 0.3, starX: cx, starY: -1320 },
+        { type: 'mover', cx, y: -1580, w: r * 0.95, h: 34, range: r * 0.85, freq: 2.0, phase: 0 },
+        { type: 'double', cx, y: -1960, barW: r * 0.7, gap: r * 0.9, h: 34, starX: cx, starY: -1960 },
+        { type: 'spinner', x: cx, y: -2380, len: r * 1.85, thick: 26, rotSpeed: 1.6, angle: 1.0 }
       ]
     }
   ];
 
+  const ROMAN_NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+
   // ==========================================
-  // GEOMETRY & STAGE BUILDER
+  // MENU & CHAPTER GRID RENDERING
+  // ==========================================
+  function refreshMenuUI() {
+    const safeIdx = Math.max(0, Math.min(STAGES.length - 1, currentStageIdx));
+    btnContinue.textContent = `Продолжить (Глава ${ROMAN_NUMERALS[safeIdx]})`;
+    hudStars.textContent = starsCollected;
+
+    chapterGrid.innerHTML = '';
+    STAGES.forEach((_, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'chapter-btn';
+      if (completedStages.includes(idx)) btn.classList.add('completed');
+      if (idx === safeIdx) btn.classList.add('current');
+      btn.textContent = ROMAN_NUMERALS[idx];
+      btn.title = STAGES[idx].name;
+      btn.addEventListener('click', () => {
+        audio.init();
+        gameMode = 'campaign';
+        overlay.classList.add('hidden');
+        btnMenu.style.display = 'inline-flex';
+        loadStage(idx, true);
+      });
+      chapterGrid.appendChild(btn);
+    });
+  }
+
+  // ==========================================
+  // GEOMETRY & STAGE INITIALIZATION
   // ==========================================
   function getRingMetrics() {
     const cx = W * 0.5;
@@ -790,11 +1093,22 @@
     clearTimeout(showQuote._t);
     showQuote._t = setTimeout(() => {
       quoteBanner.classList.remove('visible');
-    }, 2800);
+    }, 2400);
+  }
+
+  function generateFairyLights(item) {
+    const palette = ['#ffd166', '#38bdf8', '#fb7185', '#4ade80'];
+    const count = item.type === 'spinner' ? 6 : 5;
+    return Array.from({ length: count }, (_, i) => ({
+      t: (i + 0.5) / count,
+      color: palette[(i + Math.floor(Math.random() * 4)) % palette.length],
+      phase: Math.random() * Math.PI * 2
+    }));
   }
 
   function loadStage(idx, resetSplats = true) {
     currentStageIdx = idx % STAGES.length;
+    localStorage.setItem('duet_v2_current_stage', currentStageIdx);
     const stage = STAGES[currentStageIdx];
     const { cx, radius } = getRingMetrics();
 
@@ -805,6 +1119,7 @@
     obstacles = [];
     collectibles = [];
     floatingTexts = [];
+    proximityDanger = 0;
     if (resetSplats) paintSplats = [];
 
     windForce = stage.wind || 0;
@@ -816,6 +1131,7 @@
       obstacles.push({
         ...item,
         id: i,
+        initialY: item.y,
         baseW: item.w || 0,
         baseGap: item.gap || 0,
         nearMissed: false,
@@ -828,6 +1144,7 @@
         collectibles.push({
           x: item.starX,
           y: item.starY,
+          initialY: item.starY,
           r: 11,
           collected: false,
           phase: Math.random() * Math.PI * 2
@@ -837,9 +1154,8 @@
 
     stageLength = Math.abs(minY) + 460;
     stageProgress = 0;
-    cameraY = 0;
     gameState = STATE.INTRO;
-    introTimer = 1.45;
+    introTimer = 1.0; // Smooth 1s intro where orbs can already spin
 
     hudMode.textContent = stage.name.split('•')[0].trim();
     hudProgress.textContent = '0%';
@@ -861,6 +1177,7 @@
     paintSplats = [];
     score = 0;
     combo = 1;
+    proximityDanger = 0;
     endlessNextY = -360;
     endlessCount = 0;
     windForce = 0;
@@ -868,36 +1185,39 @@
     for (let i = 0; i < 8; i++) spawnEndlessObstacle(cx, radius);
 
     gameState = STATE.INTRO;
-    introTimer = 1.2;
+    introTimer = 1.0;
     hudMode.textContent = 'БЕСКОНЕЧНОСТЬ';
     hudProgress.textContent = '0 м';
     showQuote('БЕСКОНЕЧНАЯ ВЬЮГА', '«Сколько огней ты сможешь провести сквозь ночную метель?»');
   }
 
   function spawnEndlessObstacle(cx, r) {
-    const types = ['blockL', 'blockR', 'center', 'split', 'mover', 'pulse', 'spinner'];
+    const types = ['blockL', 'blockR', 'center', 'split', 'double', 'mover', 'pulse', 'spinner'];
     const pick = types[Math.floor(Math.random() * types.length)];
     const y = endlessNextY;
-    let item = { y, id: endlessCount++, nearMissed: false, glowCyan: 0, glowRuby: 0 };
+    let item = { y, initialY: y, id: endlessCount++, nearMissed: false, glowCyan: 0, glowRuby: 0 };
 
     if (pick === 'blockL') {
       item = { ...item, type: 'block', x: cx - r * 1.38, w: r * 1.15, h: 34 };
-      if (Math.random() > 0.45) collectibles.push({ x: cx + r * 0.85, y, r: 11, collected: false, phase: 0 });
+      if (Math.random() > 0.45) collectibles.push({ x: cx + r * 0.85, y, initialY: y, r: 11, collected: false, phase: 0 });
     } else if (pick === 'blockR') {
       item = { ...item, type: 'block', x: cx + r * 0.23, w: r * 1.15, h: 34 };
-      if (Math.random() > 0.45) collectibles.push({ x: cx - r * 0.85, y, r: 11, collected: false, phase: 0 });
+      if (Math.random() > 0.45) collectibles.push({ x: cx - r * 0.85, y, initialY: y, r: 11, collected: false, phase: 0 });
     } else if (pick === 'center') {
       item = { ...item, type: 'center', x: cx - r * 0.45, w: r * 0.9, h: 36 };
-      if (Math.random() > 0.5) collectibles.push({ x: cx + (Math.random() > 0.5 ? 1 : -1) * r * 1.12, y, r: 11, collected: false, phase: 0 });
+      if (Math.random() > 0.5) collectibles.push({ x: cx + (Math.random() > 0.5 ? 1 : -1) * r * 1.12, y, initialY: y, r: 11, collected: false, phase: 0 });
     } else if (pick === 'split') {
       item = { ...item, type: 'split', gap: r * 0.86, h: 34 };
-      if (Math.random() > 0.4) collectibles.push({ x: cx, y, r: 11, collected: false, phase: 0 });
+      if (Math.random() > 0.4) collectibles.push({ x: cx, y, initialY: y, r: 11, collected: false, phase: 0 });
+    } else if (pick === 'double') {
+      item = { ...item, type: 'double', cx, barW: r * 0.68, gap: r * 0.92, h: 34 };
+      if (Math.random() > 0.4) collectibles.push({ x: cx, y, initialY: y, r: 11, collected: false, phase: 0 });
     } else if (pick === 'mover') {
       item = { ...item, type: 'mover', cx, w: r * 0.94, h: 34, range: r * 0.82, freq: 1.65 + Math.random() * 0.45, phase: Math.random() * Math.PI };
     } else if (pick === 'pulse') {
-      item = { ...item, type: 'pulse', x: cx - r * 0.45, w: r * 0.9, h: 36, pulseAmp: 0.26 };
+      item = { ...item, type: 'pulse', x: cx - r * 0.45, w: r * 0.9, h: 36, pulseAmp: 0.25 };
     } else if (pick === 'spinner') {
-      item = { ...item, type: 'spinner', x: cx, len: r * 1.82, thick: 26, rotSpeed: (Math.random() > 0.5 ? 1 : -1) * 1.4, angle: Math.random() * Math.PI };
+      item = { ...item, type: 'spinner', x: cx, len: r * 1.8, thick: 26, rotSpeed: (Math.random() > 0.5 ? 1 : -1) * 1.38, angle: Math.random() * Math.PI };
       endlessNextY -= 110;
     }
 
@@ -906,16 +1226,6 @@
     item.lights = generateFairyLights(item);
     obstacles.push(item);
     endlessNextY -= (365 + Math.random() * 65);
-  }
-
-  function generateFairyLights(item) {
-    const palette = ['#ffd166', '#38bdf8', '#fb7185', '#4ade80'];
-    const count = item.type === 'spinner' ? 6 : 5;
-    return Array.from({ length: count }, (_, i) => ({
-      t: (i + 0.5) / count,
-      color: palette[(i + Math.floor(Math.random() * 4)) % palette.length],
-      phase: Math.random() * Math.PI * 2
-    }));
   }
 
   // ==========================================
@@ -945,8 +1255,8 @@
     }
     inputLeft = l;
     inputRight = r;
-    zoneLeft.classList.toggle('active', l && gameState === STATE.PLAYING);
-    zoneRight.classList.toggle('active', r && gameState === STATE.PLAYING);
+    zoneLeft.classList.toggle('active', l && (gameState === STATE.PLAYING || gameState === STATE.INTRO));
+    zoneRight.classList.toggle('active', r && (gameState === STATE.PLAYING || gameState === STATE.INTRO));
   }
 
   canvas.addEventListener('touchstart', (e) => {
@@ -976,20 +1286,22 @@
   });
 
   btnAudio.addEventListener('click', () => audio.toggleMute());
+  btnMelody.addEventListener('click', () => audio.cycleProgression());
 
   btnMenu.addEventListener('click', () => {
     gameState = STATE.MENU;
+    refreshMenuUI();
     overlay.classList.remove('hidden');
     btnMenu.style.display = 'none';
     quoteBanner.classList.remove('visible');
   });
 
-  btnCampaign.addEventListener('click', () => {
+  btnContinue.addEventListener('click', () => {
     audio.init();
     gameMode = 'campaign';
     overlay.classList.add('hidden');
     btnMenu.style.display = 'inline-flex';
-    loadStage(0, true);
+    loadStage(currentStageIdx, true);
   });
 
   btnEndless.addEventListener('click', () => {
@@ -1004,19 +1316,19 @@
   // PARTICLES & EFFECTS
   // ==========================================
   function spawnExplosion(x, y, colorObj) {
-    for (let i = 0; i < 34; i++) {
+    for (let i = 0; i < 36; i++) {
       const a = Math.random() * Math.PI * 2;
-      const spd = 60 + Math.random() * 260;
+      const spd = 65 + Math.random() * 270;
       particles.push({
         x, y,
         vx: Math.cos(a) * spd,
-        vy: Math.sin(a) * spd - 60,
+        vy: Math.sin(a) * spd - 65,
         gravity: 340,
         size: 2.5 + Math.random() * 4.5,
         color: i % 3 === 0 ? '#ffffff' : colorObj.main,
         alpha: 1,
-        life: 0.7 + Math.random() * 0.5,
-        maxLife: 1.2,
+        life: 0.65 + Math.random() * 0.45,
+        maxLife: 1.1,
         shard: i % 2 === 0,
         rot: Math.random() * Math.PI,
         vRot: (Math.random() - 0.5) * 10
@@ -1078,7 +1390,6 @@
     const clampedY = Math.max(-halfH, Math.min(localY, halfH));
     const dist = Math.hypot(localX - clampedX, localY - clampedY);
 
-    // Transform closest point back to world space
     const wCos = Math.cos(rot);
     const wSin = Math.sin(rot);
     return {
@@ -1091,12 +1402,12 @@
   }
 
   // ==========================================
-  // UPDATE LOOP
+  // UPDATE LOOP WITH SIGNATURE TIME-REWIND
   // ==========================================
   function update(dt) {
     globalTime += dt;
 
-    // Snowflakes always drift gently
+    // Gentle snow drift
     snowflakes.forEach(s => {
       s.y += s.speedY * dt;
       s.x += (Math.sin(globalTime * s.swayFreq + s.phase) * s.swayAmp + windForce * (0.4 + s.layer * 0.35)) * dt;
@@ -1108,7 +1419,7 @@
       if (s.x < -30) s.x = W + 30;
     });
 
-    // Update particles
+    // Particles
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
       p.vy += p.gravity * dt;
@@ -1128,7 +1439,7 @@
     }
 
     if (shakeIntensity > 0) {
-      shakeIntensity = Math.max(0, shakeIntensity - dt * 28);
+      shakeIntensity = Math.max(0, shakeIntensity - dt * 30);
     }
 
     if (gameState === STATE.MENU) {
@@ -1137,22 +1448,60 @@
       return;
     }
 
-    if (gameState === STATE.INTRO) {
-      introTimer -= dt;
-      // Smooth responsive rotation even during intro
-      updateRotation(dt);
-      updateTrails();
-      if (introTimer <= 0) {
-        gameState = STATE.PLAYING;
+    if (gameState === STATE.EXPLODING) {
+      stateTimer -= dt;
+      if (stateTimer <= 0) {
+        // Transition to signature smooth time-rewind (0.55s)
+        gameState = STATE.REWINDING;
+        stateTimer = 0.55;
+        rewindStartProgress = stageProgress;
+        rewindStartAngle = angle;
+        trails.cyan = [];
+        trails.ruby = [];
+        audio.playRewindWhoosh();
       }
       return;
     }
 
-    if (gameState === STATE.CRASHING) {
-      crashTimer -= dt;
-      if (crashTimer <= 0) {
+    if (gameState === STATE.REWINDING) {
+      stateTimer -= dt;
+      const t = Math.max(0, Math.min(1, 1 - stateTimer / 0.55));
+      // Smooth easeInOutCubic interpolation back to start of stage
+      const ease = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+      if (gameMode === 'campaign') {
+        stageProgress = rewindStartProgress * (1 - ease);
+        angle = rewindStartAngle * (1 - ease);
+        hudProgress.textContent = `${Math.floor((stageProgress / stageLength) * 100)}%`;
+
+        obstacles.forEach(ob => {
+          ob.y = ob.initialY + stageProgress;
+          ob.nearMissed = false;
+          ob.glowCyan = 0;
+          ob.glowRuby = 0;
+        });
+        collectibles.forEach(c => {
+          c.y = c.initialY + stageProgress;
+        });
+      } else {
+        angle = rewindStartAngle * (1 - ease);
+      }
+
+      updateTrails();
+
+      if (stateTimer <= 0) {
         if (gameMode === 'campaign') {
-          loadStage(currentStageIdx, false); // Keep paint splats!
+          angle = 0;
+          angularVel = 0;
+          stageProgress = 0;
+          proximityDanger = 0;
+          obstacles.forEach(ob => {
+            ob.y = ob.initialY;
+          });
+          collectibles.forEach(c => {
+            c.y = c.initialY;
+          });
+          gameState = STATE.PLAYING;
         } else {
           initEndless();
         }
@@ -1161,29 +1510,39 @@
     }
 
     if (gameState === STATE.COMPLETE) {
-      angle += 1.8 * dt;
+      angle += 1.85 * dt;
       updateTrails();
       return;
     }
 
-    // STATE.PLAYING
+    // Responsive rotation during both INTRO and PLAYING
     updateRotation(dt);
     updateTrails();
 
     const { cx, cy, radius, orbR } = getRingMetrics();
     const stage = STAGES[currentStageIdx];
-    const scrollSpeed = gameMode === 'campaign'
+    const baseSpeed = gameMode === 'campaign'
       ? stage.speed
-      : Math.min(340, 235 + score * 0.035);
+      : Math.min(345, 235 + score * 0.035);
 
-    // Wind shifts gradually in endless mode
+    // Smooth ease-in speed ramp during 1.0s INTRO
+    let speedFactor = 1.0;
+    if (gameState === STATE.INTRO) {
+      introTimer -= dt;
+      const p = Math.max(0, Math.min(1, 1 - introTimer / 1.0));
+      speedFactor = p * p; // Quadratic ease-in
+      if (introTimer <= 0) {
+        gameState = STATE.PLAYING;
+      }
+    }
+
     if (gameMode === 'endless') {
       const cycle = Math.floor(score / 1800) % 3;
       const targetWind = cycle === 1 ? 24 : (cycle === 2 ? -24 : 0);
       windForce += (targetWind - windForce) * dt * 0.8;
     }
 
-    const dy = scrollSpeed * dt;
+    const dy = baseSpeed * speedFactor * dt;
     stageProgress += dy;
     score += dy * 0.25;
 
@@ -1193,23 +1552,27 @@
       if (stageProgress >= stageLength) {
         gameState = STATE.COMPLETE;
         audio.playStageClear();
+        if (!completedStages.includes(currentStageIdx)) {
+          completedStages.push(currentStageIdx);
+          localStorage.setItem('duet_v2_completed', JSON.stringify(completedStages));
+        }
         const nextIdx = (currentStageIdx + 1) % STAGES.length;
         showQuote(
-          currentStageIdx === STAGES.length - 1 ? 'ВСЕ ГЛАВЫ ПРОЙДЕНЫ!' : 'ГЛАВА ЗАВЕРШЕНА',
+          currentStageIdx === STAGES.length - 1 ? 'ВСЕ 12 ГЛАВ ПРОЙДЕНЫ!' : 'ГЛАВА ЗАВЕРШЕНА',
           currentStageIdx === STAGES.length - 1
             ? '«Вы провели свет сквозь всю зимнюю ночь. С Новым годом!»'
             : '«Свет становится ярче с каждым шагом...»'
         );
         setTimeout(() => {
           if (gameState === STATE.COMPLETE) loadStage(nextIdx, true);
-        }, 2300);
+        }, 2100);
         return;
       }
     } else {
       const meters = Math.floor(score);
       if (meters > bestEndless) {
         bestEndless = meters;
-        localStorage.setItem('duet_winter_best', bestEndless);
+        localStorage.setItem('duet_v2_endless_best', bestEndless);
       }
       hudProgress.textContent = `${meters} м • РЕКОРД ${bestEndless} м`;
     }
@@ -1233,7 +1596,7 @@
       if (d1 < orbR + c.r + 4 || d2 < orbR + c.r + 4) {
         c.collected = true;
         starsCollected++;
-        localStorage.setItem('duet_winter_stars', starsCollected);
+        localStorage.setItem('duet_v2_stars', starsCollected);
         hudStars.textContent = starsCollected;
         audio.playStar();
         spawnStarBurst(c.x, c.y);
@@ -1241,7 +1604,9 @@
       }
     });
 
-    // Update & check obstacles
+    // Update & check all 7 obstacle types
+    let closestHazardDist = 999;
+
     for (let i = obstacles.length - 1; i >= 0; i--) {
       const ob = obstacles[i];
       ob.y += dy;
@@ -1257,9 +1622,7 @@
         ob.angle += ob.rotSpeed * dt;
       }
 
-      // Check collisions and near-miss proximity glow
       let hit = null;
-      let minDistAny = 999;
       let minDistCyan = 999;
       let minDistRuby = 999;
 
@@ -1277,12 +1640,28 @@
         minDistCyan = Math.min(cL.dist, cR.dist);
         minDistRuby = Math.min(rL.dist, rR.dist);
 
+        if (cL.dist < orbR - 1.5) hit = { orb: 'cyan', pt: cL, side: 'left' };
+        else if (cR.dist < orbR - 1.5) hit = { orb: 'cyan', pt: cR, side: 'right' };
+        else if (rL.dist < orbR - 1.5) hit = { orb: 'ruby', pt: rL, side: 'left' };
+        else if (rR.dist < orbR - 1.5) hit = { orb: 'ruby', pt: rR, side: 'right' };
+      } else if (ob.type === 'double') {
+        // Two symmetric floating ice bars with central and outer passages
+        const leftX = ob.cx - ob.gap * 0.5 - ob.barW;
+        const rightX = ob.cx + ob.gap * 0.5;
+
+        const cL = circleRectDist(orbCyan.x, orbCyan.y, leftX, ob.y, ob.barW, ob.h);
+        const cR = circleRectDist(orbCyan.x, orbCyan.y, rightX, ob.y, ob.barW, ob.h);
+        const rL = circleRectDist(orbRuby.x, orbRuby.y, leftX, ob.y, ob.barW, ob.h);
+        const rR = circleRectDist(orbRuby.x, orbRuby.y, rightX, ob.y, ob.barW, ob.h);
+
+        minDistCyan = Math.min(cL.dist, cR.dist);
+        minDistRuby = Math.min(rL.dist, rR.dist);
+
         if (cL.dist < orbR - 1.5) hit = { orb: 'cyan', pt: cL };
         else if (cR.dist < orbR - 1.5) hit = { orb: 'cyan', pt: cR };
         else if (rL.dist < orbR - 1.5) hit = { orb: 'ruby', pt: rL };
         else if (rR.dist < orbR - 1.5) hit = { orb: 'ruby', pt: rR };
       } else if (ob.type === 'spinner') {
-        // Two perpendicular bars forming a cross
         const c1 = circleRotatedRectDist(orbCyan.x, orbCyan.y, ob.x, ob.y, ob.len, ob.thick, ob.angle);
         const c2 = circleRotatedRectDist(orbCyan.x, orbCyan.y, ob.x, ob.y, ob.len, ob.thick, ob.angle + Math.PI * 0.5);
         const r1 = circleRotatedRectDist(orbRuby.x, orbRuby.y, ob.x, ob.y, ob.len, ob.thick, ob.angle);
@@ -1305,13 +1684,13 @@
         else if (rRes.dist < orbR - 1.5) hit = { orb: 'ruby', pt: rRes };
       }
 
-      // Dynamic light reflection on ice blocks when orbs pass close
-      ob.glowCyan = Math.max(0, 1 - (minDistCyan - orbR) / 75);
-      ob.glowRuby = Math.max(0, 1 - (minDistRuby - orbR) / 75);
-      minDistAny = Math.min(minDistCyan, minDistRuby);
+      ob.glowCyan = Math.max(0, 1 - (minDistCyan - orbR) / 78);
+      ob.glowRuby = Math.max(0, 1 - (minDistRuby - orbR) / 78);
+      const minDistAny = Math.min(minDistCyan, minDistRuby);
+      if (minDistAny < closestHazardDist) closestHazardDist = minDistAny;
 
       // Near-miss bonus check
-      if (!hit && !ob.nearMissed && ob.y > cy + orbR && minDistAny < orbR + 13) {
+      if (!hit && !ob.nearMissed && ob.y > cy + orbR && minDistAny < orbR + 14) {
         ob.nearMissed = true;
         combo = Math.min(8, combo + 1);
         hudComboWrap.style.display = 'inline';
@@ -1327,11 +1706,11 @@
         const col = hit.orb === 'cyan' ? ORB_COLORS.cyan : ORB_COLORS.ruby;
         spawnExplosion(pos.x, pos.y, col);
         audio.playCrash();
-        shakeIntensity = 12;
+        shakeIntensity = 13;
         combo = 1;
         hudComboWrap.style.display = 'none';
 
-        // Record persistent paint splat on this obstacle
+        // Store persistent paint splat relative to obstacle
         if (ob.type === 'spinner') {
           paintSplats.push({
             obId: ob.id,
@@ -1343,18 +1722,19 @@
             r: 8 + Math.random() * 5
           });
         } else {
+          const refX = ob.type === 'split' ? cx : (ob.type === 'double' ? ob.cx : (ob.x || 0));
           paintSplats.push({
             obId: ob.id,
             isSpinner: false,
-            relX: hit.pt.closestX - (ob.x || 0),
+            relX: hit.pt.closestX - refX,
             relY: hit.pt.closestY - ob.y,
             color: col.main,
             r: 8 + Math.random() * 5
           });
         }
 
-        gameState = STATE.CRASHING;
-        crashTimer = 0.72;
+        gameState = STATE.EXPLODING;
+        stateTimer = 0.45; // 0.45s explosion freeze/particles before smooth 0.55s rewind
         return;
       }
 
@@ -1366,26 +1746,29 @@
         }
       }
     }
+
+    // Smooth proximity danger indicator on the ring (0..1)
+    const targetDanger = Math.max(0, Math.min(1, 1 - (closestHazardDist - orbR) / 48));
+    proximityDanger += (targetDanger - proximityDanger) * Math.min(1, dt * 14);
   }
 
+  // Crisp, snappy Duet rotation physics (zero sluggish viscosity)
   function updateRotation(dt) {
-    const accel = 28.0;
-    const maxSpeed = 4.65;
-    const damping = 12.0;
+    const targetSpeed = 4.75;
+    const snappyAccel = 68.0;
+    const snappyStop = 42.0;
 
     let dir = 0;
     if (inputLeft) dir -= 1;
     if (inputRight) dir += 1;
 
-    // Subtle wind torque influence
-    const windTorque = windForce * 0.012;
+    const windTorque = windForce * 0.011;
 
     if (dir !== 0) {
-      angularVel += (dir * accel + windTorque) * dt;
-      angularVel = Math.max(-maxSpeed, Math.min(maxSpeed, angularVel));
+      const desired = dir * targetSpeed + windTorque;
+      angularVel += (desired - angularVel) * Math.min(1, snappyAccel * dt);
     } else {
-      angularVel += windTorque * dt;
-      angularVel *= Math.exp(-damping * dt);
+      angularVel += (windTorque - angularVel) * Math.min(1, snappyStop * dt);
     }
     angle += angularVel * dt;
   }
@@ -1404,13 +1787,12 @@
   }
 
   // ==========================================
-  // RENDERING (2.5D DEPTH, AURORA, ICE BLOCKS, BAUBLES)
+  // RENDERING (2.5D DEPTH, AURORA, SAFE ROUND RECTS)
   // ==========================================
   function drawBackground() {
     const stage = STAGES[currentStageIdx] || STAGES[0];
     const biome = gameMode === 'endless' ? 'aurora' : stage.biome;
 
-    // Deep winter sky gradient
     const sky = ctx.createLinearGradient(0, 0, 0, H);
     if (biome === 'crystal') {
       sky.addColorStop(0, '#040b1a');
@@ -1437,7 +1819,7 @@
       ctx.fill();
     });
 
-    // Northern Lights (Aurora Borealis ribbons)
+    // Aurora Borealis ribbons
     if (biome === 'aurora' || biome === 'starlight') {
       ctx.save();
       ctx.globalCompositeOperation = 'screen';
@@ -1467,7 +1849,7 @@
       ctx.restore();
     }
 
-    // Parallax Distant Snow Mountains (2.5D depth)
+    // Parallax Distant Snow Mountains
     drawMountainLayer(H * 0.86, 110, 0.0022, 1.2, 'rgba(13, 31, 58, 0.72)');
     drawMountainLayer(H * 0.92, 75, 0.0036, 2.8, 'rgba(9, 22, 42, 0.92)');
 
@@ -1497,10 +1879,9 @@
   function drawOrbitRing() {
     const { cx, cy, radius } = getRingMetrics();
 
-    // Subtle wind stream lines if wind is active
     if (Math.abs(windForce) > 2) {
       ctx.save();
-      ctx.strokeStyle = 'rgba(186, 230, 253, 0.12)';
+      ctx.strokeStyle = 'rgba(186, 230, 253, 0.13)';
       ctx.lineWidth = 1.2;
       for (let i = 0; i < 6; i++) {
         const wy = cy - radius * 1.4 + i * (radius * 0.55);
@@ -1514,38 +1895,54 @@
       ctx.restore();
     }
 
-    // Orbit guide circle
+    // Base dashed orbit guide
     ctx.save();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.11)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
     ctx.lineWidth = 1.5;
     ctx.setLineDash([4, 8]);
     ctx.beginPath();
     ctx.arc(cx, cy, radius, 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
+
+    // Proximity Danger Glow Arc on Ring when close to ice blocks
+    if (proximityDanger > 0.03) {
+      ctx.save();
+      ctx.strokeStyle = `rgba(255, 209, 102, ${proximityDanger * 0.55})`;
+      ctx.lineWidth = 2.5 + proximityDanger * 2.5;
+      ctx.shadowColor = 'rgba(255, 209, 102, 0.7)';
+      ctx.shadowBlur = 14 * proximityDanger;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, angle - 0.55, angle + 0.55);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, angle + Math.PI - 0.55, angle + Math.PI + 0.55);
+      ctx.stroke();
+      ctx.restore();
+    }
   }
 
-  function drawIceRect(ob, x, y, w, h) {
-    const depthY = 10; // 2.5D extrusion height
+  function drawIceRect(ob, x, y, w, h, splatRefX = null) {
+    const depthY = 10;
 
-    // 1. 2.5D Side/Bottom Extrusion Shadow
+    // 2.5D Extrusion Shadow
     ctx.fillStyle = '#0c2340';
-    roundRect(ctx, x, y + depthY, w, h, 8);
+    drawRoundRect(ctx, x, y + depthY, w, h, 8);
     ctx.fill();
 
-    // 2. Main Frosted Ice Body
+    // Frosted Ice Body
     const iceGrad = ctx.createLinearGradient(x, y, x, y + h);
     iceGrad.addColorStop(0, '#bae6fd');
     iceGrad.addColorStop(0.35, '#38bdf8');
     iceGrad.addColorStop(1, '#0284c7');
     ctx.fillStyle = iceGrad;
-    roundRect(ctx, x, y, w, h, 8);
+    drawRoundRect(ctx, x, y, w, h, 8);
     ctx.fill();
 
-    // 3. Dynamic Colored Reflection from nearby Orbs
+    // Dynamic Orb Light Reflections
     if (ob.glowCyan > 0.02 || ob.glowRuby > 0.02) {
       ctx.save();
-      roundRect(ctx, x, y, w, h, 8);
+      drawRoundRect(ctx, x, y, w, h, 8);
       ctx.clip();
       if (ob.glowCyan > 0.02) {
         ctx.fillStyle = `rgba(125, 211, 252, ${ob.glowCyan * 0.45})`;
@@ -1558,25 +1955,27 @@
       ctx.restore();
     }
 
-    // 4. Fluffy Snow Cap on Top
+    // Fluffy Snow Cap on Top (using safe drawRoundRect)
     ctx.fillStyle = '#f8fafc';
-    ctx.beginPath();
-    ctx.roundRect(x - 1, y - 2, w + 2, 9, [8, 8, 4, 4]);
+    drawRoundRect(ctx, x - 1, y - 2, w + 2, 9, 4);
     ctx.fill();
 
-    // 5. Persistent Paint Splats from prior crashes
+    // Persistent Paint Splats from prior crashes
+    const refX = splatRefX !== null ? splatRefX : (ob.x || 0);
     paintSplats.forEach(sp => {
       if (!sp.isSpinner && sp.obId === ob.id) {
-        const sx = (ob.x || 0) + sp.relX;
+        const sx = refX + sp.relX;
         const sy = ob.y + sp.relY;
-        ctx.fillStyle = sp.color;
-        ctx.beginPath();
-        ctx.arc(sx, sy, sp.r, 0, Math.PI * 2);
-        ctx.fill();
+        if (sx >= x - 6 && sx <= x + w + 6) {
+          ctx.fillStyle = sp.color;
+          ctx.beginPath();
+          ctx.arc(sx, sy, sp.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
     });
 
-    // 6. Twinkling Christmas Fairy Lights along the block
+    // Twinkling Fairy Lights
     if (ob.lights) {
       ob.lights.forEach(lt => {
         const lx = x + lt.t * w;
@@ -1601,9 +2000,8 @@
       const hw = ob.len * 0.5;
       const hh = ob.thick * 0.5;
 
-      // 2.5D shadow offset
       ctx.fillStyle = '#0c2340';
-      roundRect(ctx, -hw, -hh + 7, ob.len, ob.thick, 8);
+      drawRoundRect(ctx, -hw, -hh + 7, ob.len, ob.thick, 8);
       ctx.fill();
 
       const grad = ctx.createLinearGradient(-hw, -hh, hw, hh);
@@ -1611,10 +2009,9 @@
       grad.addColorStop(0.5, '#e0f2fe');
       grad.addColorStop(1, '#38bdf8');
       ctx.fillStyle = grad;
-      roundRect(ctx, -hw, -hh, ob.len, ob.thick, 8);
+      drawRoundRect(ctx, -hw, -hh, ob.len, ob.thick, 8);
       ctx.fill();
 
-      // Persistent splats on spinner bar
       paintSplats.forEach(sp => {
         if (sp.isSpinner && sp.obId === ob.id && sp.barIdx === barIdx) {
           ctx.fillStyle = sp.color;
@@ -1630,7 +2027,6 @@
     drawBar(ob.angle, 0);
     drawBar(ob.angle + Math.PI * 0.5, 1);
 
-    // Golden ornament hub in center
     ctx.fillStyle = '#ffd166';
     ctx.beginPath();
     ctx.arc(ob.x, ob.y, 11, 0, Math.PI * 2);
@@ -1648,8 +2044,13 @@
         const leftX = cx - radius * 2.2;
         const rightX = cx + ob.gap;
         const rightW = radius * 2.2 - ob.gap;
-        drawIceRect(ob, leftX, ob.y, leftW, ob.h);
-        drawIceRect(ob, rightX, ob.y, rightW, ob.h);
+        drawIceRect(ob, leftX, ob.y, leftW, ob.h, cx);
+        drawIceRect(ob, rightX, ob.y, rightW, ob.h, cx);
+      } else if (ob.type === 'double') {
+        const leftX = ob.cx - ob.gap * 0.5 - ob.barW;
+        const rightX = ob.cx + ob.gap * 0.5;
+        drawIceRect(ob, leftX, ob.y, ob.barW, ob.h, ob.cx);
+        drawIceRect(ob, rightX, ob.y, ob.barW, ob.h, ob.cx);
       } else if (ob.type === 'spinner') {
         drawSpinner(ob);
       } else {
@@ -1667,7 +2068,6 @@
       const pulse = 1 + Math.sin(c.phase) * 0.12;
       ctx.scale(pulse, pulse);
 
-      // Glow
       const g = ctx.createRadialGradient(0, 0, 2, 0, 0, 22);
       g.addColorStop(0, 'rgba(255, 209, 102, 0.65)');
       g.addColorStop(1, 'rgba(255, 209, 102, 0)');
@@ -1676,7 +2076,6 @@
       ctx.arc(0, 0, 22, 0, Math.PI * 2);
       ctx.fill();
 
-      // 4-point Christmas Bethlehem star
       ctx.fillStyle = '#ffd166';
       ctx.beginPath();
       for (let i = 0; i < 8; i++) {
@@ -1692,7 +2091,7 @@
   }
 
   function drawOrbsAndTrails() {
-    if (gameState === STATE.CRASHING) return;
+    if (gameState === STATE.EXPLODING) return;
     const { cx, cy, radius, orbR } = getRingMetrics();
 
     const drawTrail = (pts, color) => {
@@ -1714,7 +2113,6 @@
     drawTrail(trails.ruby, ORB_COLORS.ruby.main);
 
     const drawBauble = (x, y, col) => {
-      // Outer aura
       const aura = ctx.createRadialGradient(x, y, orbR * 0.2, x, y, orbR * 2.4);
       aura.addColorStop(0, col.glow);
       aura.addColorStop(1, 'rgba(0,0,0,0)');
@@ -1723,11 +2121,9 @@
       ctx.arc(x, y, orbR * 2.4, 0, Math.PI * 2);
       ctx.fill();
 
-      // Golden Christmas ornament cap
       ctx.fillStyle = '#ffd166';
       ctx.fillRect(x - orbR * 0.28, y - orbR - 3.5, orbR * 0.56, 4.5);
 
-      // 3D Spherical shading
       const sphere = ctx.createRadialGradient(
         x - orbR * 0.32, y - orbR * 0.35, orbR * 0.1,
         x, y, orbR
@@ -1740,7 +2136,6 @@
       ctx.arc(x, y, orbR, 0, Math.PI * 2);
       ctx.fill();
 
-      // Specular highlight
       ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
       ctx.beginPath();
       ctx.ellipse(x - orbR * 0.32, y - orbR * 0.34, orbR * 0.24, orbR * 0.14, -0.6, 0, Math.PI * 2);
@@ -1752,7 +2147,6 @@
   }
 
   function drawForeground() {
-    // Particles
     particles.forEach(p => {
       ctx.save();
       ctx.translate(p.x, p.y);
@@ -1774,7 +2168,6 @@
       ctx.restore();
     });
 
-    // Floating score / near-miss popups
     floatingTexts.forEach(ft => {
       const a = Math.min(1, ft.life * 1.5);
       ctx.save();
@@ -1788,7 +2181,6 @@
       ctx.restore();
     });
 
-    // Foreground bokeh snowflakes for 2.5D depth
     snowflakes.forEach(s => {
       if (s.layer !== 2) return;
       const g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r);
@@ -1801,38 +2193,38 @@
     });
   }
 
-  function roundRect(ctx, x, y, w, h, r) {
-    ctx.beginPath();
-    ctx.roundRect(x, y, w, h, r);
-  }
-
   // ==========================================
-  // MAIN ANIMATION LOOP
+  // RESILIENT MAIN ANIMATION LOOP (TRY/CATCH)
   // ==========================================
-  hudStars.textContent = starsCollected;
+  refreshMenuUI();
   let lastTs = performance.now();
 
   function frame(ts) {
-    const dt = Math.min(0.05, (ts - lastTs) / 1000);
-    lastTs = ts;
+    try {
+      const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+      lastTs = ts;
 
-    update(dt);
+      update(dt);
 
-    ctx.save();
-    if (shakeIntensity > 0.1) {
-      const sx = (Math.random() - 0.5) * shakeIntensity;
-      const sy = (Math.random() - 0.5) * shakeIntensity;
-      ctx.translate(sx, sy);
+      ctx.save();
+      if (shakeIntensity > 0.1) {
+        const sx = (Math.random() - 0.5) * shakeIntensity;
+        const sy = (Math.random() - 0.5) * shakeIntensity;
+        ctx.translate(sx, sy);
+      }
+
+      drawBackground();
+      drawOrbitRing();
+      drawObstacles();
+      drawCollectibles();
+      drawOrbsAndTrails();
+      drawForeground();
+
+      ctx.restore();
+    } catch (err) {
+      console.error('Frame error recovered:', err);
+      try { ctx.restore(); } catch (_) {}
     }
-
-    drawBackground();
-    drawOrbitRing();
-    drawObstacles();
-    drawCollectibles();
-    drawOrbsAndTrails();
-    drawForeground();
-
-    ctx.restore();
     requestAnimationFrame(frame);
   }
 
