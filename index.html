@@ -1,0 +1,1843 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>DUET: Winter Solstice</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Montserrat:wght@200;300;400;500&display=swap');
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #040914;
+    font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: #f0f6fc;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  #ui-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 24px 28px;
+    z-index: 10;
+  }
+
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+  }
+
+  .hud-pill {
+    background: rgba(10, 22, 42, 0.55);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    padding: 8px 18px;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    color: rgba(240, 246, 252, 0.9);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  .hud-accent {
+    color: #ffd166;
+    font-weight: 500;
+  }
+
+  .icon-btn {
+    pointer-events: auto;
+    background: rgba(10, 22, 42, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #f0f6fc;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    font-size: 16px;
+    backdrop-filter: blur(8px);
+  }
+
+  .icon-btn:hover {
+    background: rgba(255, 209, 102, 0.18);
+    border-color: rgba(255, 209, 102, 0.6);
+    transform: scale(1.06);
+  }
+
+  #overlay {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    z-index: 20;
+    background: radial-gradient(circle at center, rgba(6, 15, 32, 0.45) 0%, rgba(3, 8, 18, 0.86) 100%);
+    transition: opacity 0.5s ease, visibility 0.5s ease;
+  }
+
+  #overlay.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .title-badge {
+    font-size: 11px;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: #ffd166;
+    margin-bottom: 12px;
+    opacity: 0.9;
+  }
+
+  h1 {
+    font-family: 'Cinzel', Georgia, serif;
+    font-size: clamp(42px, 8vw, 76px);
+    font-weight: 600;
+    letter-spacing: 14px;
+    text-indent: 14px;
+    background: linear-gradient(180deg, #ffffff 0%, #bce0fd 60%, #ffd166 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 6px 24px rgba(120, 200, 255, 0.25));
+    margin-bottom: 10px;
+  }
+
+  .subtitle {
+    font-size: 14px;
+    font-weight: 300;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: rgba(215, 232, 248, 0.72);
+    margin-bottom: 42px;
+    max-width: 520px;
+    line-height: 1.7;
+  }
+
+  .menu-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+    max-width: 290px;
+  }
+
+  .btn {
+    pointer-events: auto;
+    padding: 15px 28px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(14, 30, 56, 0.65);
+    color: #ffffff;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    backdrop-filter: blur(10px);
+  }
+
+  .btn:hover {
+    background: rgba(255, 209, 102, 0.16);
+    border-color: #ffd166;
+    box-shadow: 0 0 28px rgba(255, 209, 102, 0.28);
+    transform: translateY(-2px);
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, rgba(255, 209, 102, 0.25), rgba(56, 189, 248, 0.22));
+    border-color: rgba(255, 209, 102, 0.65);
+  }
+
+  .controls-hint {
+    margin-top: 38px;
+    font-size: 12px;
+    font-weight: 300;
+    letter-spacing: 1.5px;
+    color: rgba(200, 220, 240, 0.55);
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .key-cap {
+    display: inline-block;
+    padding: 2px 8px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 5px;
+    font-size: 11px;
+    margin: 0 3px;
+    color: #ffd166;
+  }
+
+  #quote-banner {
+    position: fixed;
+    top: 26%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    pointer-events: none;
+    z-index: 15;
+    width: 90%;
+    max-width: 640px;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
+
+  #quote-banner.visible {
+    opacity: 1;
+  }
+
+  .stage-label {
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: #ffd166;
+    margin-bottom: 10px;
+  }
+
+  .quote-text {
+    font-family: 'Cinzel', Georgia, serif;
+    font-size: clamp(18px, 3.2vw, 26px);
+    font-weight: 400;
+    letter-spacing: 2px;
+    color: rgba(255, 255, 255, 0.94);
+    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.65);
+    line-height: 1.5;
+  }
+
+  #touch-zones {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  .touch-zone {
+    flex: 1;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  .touch-zone.left.active {
+    background: linear-gradient(90deg, rgba(56, 189, 248, 0.14) 0%, transparent 100%);
+    opacity: 1;
+  }
+
+  .touch-zone.right.active {
+    background: linear-gradient(270deg, rgba(251, 113, 133, 0.14) 0%, transparent 100%);
+    opacity: 1;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="game"></canvas>
+
+<div id="touch-zones">
+  <div class="touch-zone left" id="zone-left"></div>
+  <div class="touch-zone right" id="zone-right"></div>
+</div>
+
+<div id="ui-layer">
+  <div class="top-bar">
+    <div class="hud-pill" id="hud-left">
+      <span id="hud-mode">ГЛАВА I</span>
+      <span>•</span>
+      <span id="hud-progress">0%</span>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <div class="hud-pill" id="hud-right">
+        <span>★ <span class="hud-accent" id="hud-stars">0</span></span>
+        <span id="hud-combo-wrap" style="display:none;">• <span class="hud-accent" id="hud-combo">x1</span></span>
+      </div>
+      <button class="icon-btn" id="btn-audio" title="Звук и музыка">♪</button>
+      <button class="icon-btn" id="btn-menu" title="В меню" style="display:none;">☰</button>
+    </div>
+  </div>
+</div>
+
+<div id="quote-banner">
+  <div class="stage-label" id="quote-stage">ГЛАВА I • ТИХИЙ СНЕГОПАД</div>
+  <div class="quote-text" id="quote-text">«Два огонька в зимней ночи вращаются в едином такте.»</div>
+</div>
+
+<div id="overlay">
+  <div class="title-badge">Новогоднее издание</div>
+  <h1>DUET</h1>
+  <div class="subtitle">Синхронный танец двух рождественских огней сквозь ледяной лабиринт зимнего солнцестояния</div>
+  <div class="menu-buttons">
+    <button class="btn btn-primary" id="btn-campaign">Зимняя история (12 глав)</button>
+    <button class="btn" id="btn-endless">Бесконечная вьюга</button>
+  </div>
+  <div class="controls-hint">
+    <span><span class="key-cap">←</span> / <span class="key-cap">A</span> Влево</span>
+    <span><span class="key-cap">→</span> / <span class="key-cap">D</span> Вправо</span>
+    <span>Касание краёв экрана на смартфоне</span>
+  </div>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+
+  // UI Elements
+  const overlay = document.getElementById('overlay');
+  const btnCampaign = document.getElementById('btn-campaign');
+  const btnEndless = document.getElementById('btn-endless');
+  const btnAudio = document.getElementById('btn-audio');
+  const btnMenu = document.getElementById('btn-menu');
+  const hudMode = document.getElementById('hud-mode');
+  const hudProgress = document.getElementById('hud-progress');
+  const hudStars = document.getElementById('hud-stars');
+  const hudComboWrap = document.getElementById('hud-combo-wrap');
+  const hudCombo = document.getElementById('hud-combo');
+  const quoteBanner = document.getElementById('quote-banner');
+  const quoteStage = document.getElementById('quote-stage');
+  const quoteText = document.getElementById('quote-text');
+  const zoneLeft = document.getElementById('zone-left');
+  const zoneRight = document.getElementById('zone-right');
+
+  let W = 0, H = 0, DPR = 1;
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = W * DPR;
+    canvas.height = H * DPR;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // ==========================================
+  // PROCEDURAL WINTER AMBIENT & CELESTA ENGINE
+  // ==========================================
+  class WinterAudio {
+    constructor() {
+      this.ctx = null;
+      this.muted = false;
+      this.isPlaying = false;
+      this.step = 0;
+      this.timer = null;
+      this.master = null;
+      this.delayNode = null;
+      // Peaceful Fmaj9 -> Dm9 -> Bbmaj7 -> C6sus4 arpeggio frequencies (Hz)
+      this.chords = [
+        { pad: [174.61, 220.00, 261.63, 329.63], arp: [523.25, 659.25, 783.99, 659.25, 880.00, 783.99, 659.25, 523.25] },
+        { pad: [146.83, 174.61, 220.00, 261.63], arp: [440.00, 523.25, 659.25, 523.25, 698.46, 659.25, 523.25, 440.00] },
+        { pad: [116.54, 174.61, 220.00, 293.66], arp: [466.16, 587.33, 698.46, 880.00, 783.99, 698.46, 587.33, 466.16] },
+        { pad: [130.81, 196.00, 261.63, 293.66], arp: [523.25, 587.33, 783.99, 880.00, 1046.50, 880.00, 783.99, 587.33] }
+      ];
+    }
+
+    init() {
+      if (this.ctx) {
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+        return;
+      }
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      this.ctx = new AudioCtx();
+
+      this.master = this.ctx.createGain();
+      this.master.gain.value = this.muted ? 0 : 0.38;
+
+      // Warm stereo-like feedback delay for winter space
+      this.delayNode = this.ctx.createDelay(1.0);
+      this.delayNode.delayTime.value = 0.42;
+      const feedback = this.ctx.createGain();
+      feedback.gain.value = 0.36;
+      const delayFilter = this.ctx.createBiquadFilter();
+      delayFilter.type = 'lowpass';
+      delayFilter.frequency.value = 1600;
+
+      this.delayNode.connect(delayFilter);
+      delayFilter.connect(feedback);
+      feedback.connect(this.delayNode);
+      delayFilter.connect(this.master);
+
+      this.master.connect(this.ctx.destination);
+      this.startMusicLoop();
+    }
+
+    toggleMute() {
+      this.init();
+      this.muted = !this.muted;
+      if (this.master) {
+        this.master.gain.setTargetAtTime(this.muted ? 0 : 0.38, this.ctx.currentTime, 0.08);
+      }
+      btnAudio.textContent = this.muted ? '✕' : '♪';
+      btnAudio.style.opacity = this.muted ? '0.55' : '1';
+    }
+
+    startMusicLoop() {
+      if (this.isPlaying) return;
+      this.isPlaying = true;
+      const beatMs = 460; // ~65 BPM calm winter tempo
+      const tick = () => {
+        if (!this.ctx) return;
+        if (!this.muted && this.ctx.state === 'running') {
+          const chordIdx = Math.floor(this.step / 8) % this.chords.length;
+          const noteIdx = this.step % 8;
+          const chord = this.chords[chordIdx];
+
+          // Every 8 steps trigger soft warm pad chord
+          if (noteIdx === 0) {
+            this.playPadChord(chord.pad, 3.8);
+          }
+          // Play gentle celesta / music-box bell note
+          const freq = chord.arp[noteIdx];
+          if (freq && (noteIdx % 2 === 0 || Math.random() > 0.32)) {
+            this.playCelesta(freq, 1.8, 0.085);
+          }
+        }
+        this.step++;
+        this.timer = setTimeout(tick, beatMs);
+      };
+      tick();
+    }
+
+    playPadChord(freqs, duration) {
+      const now = this.ctx.currentTime;
+      freqs.forEach((f, idx) => {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        const filter = this.ctx.createBiquadFilter();
+
+        osc.type = idx === 0 ? 'sine' : 'triangle';
+        osc.frequency.setValueAtTime(f, now);
+        osc.detune.setValueAtTime((idx % 2 === 0 ? 4 : -4), now);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(620, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(idx === 0 ? 0.07 : 0.032, now + 1.1);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.master);
+
+        osc.start(now);
+        osc.stop(now + duration + 0.05);
+      });
+    }
+
+    playCelesta(freq, duration = 1.5, volume = 0.09) {
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const overtone = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+
+      overtone.type = 'sine';
+      overtone.frequency.setValueAtTime(freq * 2, now);
+      const overGain = this.ctx.createGain();
+      overGain.gain.value = 0.18;
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(volume, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      osc.connect(gain);
+      overtone.connect(overGain);
+      overGain.connect(gain);
+
+      gain.connect(this.master);
+      gain.connect(this.delayNode);
+
+      osc.start(now);
+      overtone.start(now);
+      osc.stop(now + duration + 0.05);
+      overtone.stop(now + duration + 0.05);
+    }
+
+    playStar() {
+      if (!this.ctx || this.muted) return;
+      this.playCelesta(1046.50, 0.9, 0.11);
+      setTimeout(() => this.playCelesta(1318.51, 1.1, 0.09), 70);
+    }
+
+    playNearMiss() {
+      if (!this.ctx || this.muted) return;
+      this.playCelesta(880.00, 0.65, 0.065);
+    }
+
+    playCrash() {
+      if (!this.ctx || this.muted) return;
+      const now = this.ctx.currentTime;
+      // Crystalline ice shatter + low thud
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(140, now);
+      osc.frequency.exponentialRampToValueAtTime(38, now + 0.45);
+      gain.gain.setValueAtTime(0.28, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+      osc.connect(gain);
+      gain.connect(this.master);
+      osc.start(now);
+      osc.stop(now + 0.5);
+
+      [1480, 1760, 2093, 2349].forEach((f, i) => {
+        setTimeout(() => this.playCelesta(f, 0.45, 0.05), i * 28);
+      });
+    }
+
+    playStageClear() {
+      if (!this.ctx || this.muted) return;
+      const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+      notes.forEach((f, i) => {
+        setTimeout(() => this.playCelesta(f, 1.6, 0.1), i * 110);
+      });
+    }
+  }
+
+  const audio = new WinterAudio();
+
+  // ==========================================
+  // GAME STATE & CONFIGURATION
+  // ==========================================
+  const STATE = {
+    MENU: 0,
+    INTRO: 1,
+    PLAYING: 2,
+    CRASHING: 3,
+    COMPLETE: 4
+  };
+
+  let gameState = STATE.MENU;
+  let gameMode = 'campaign'; // 'campaign' | 'endless'
+  let currentStageIdx = 0;
+  let angle = 0;
+  let angularVel = 0;
+  let inputLeft = false;
+  let inputRight = false;
+
+  let starsCollected = Number(localStorage.getItem('duet_winter_stars') || 0);
+  let bestEndless = Number(localStorage.getItem('duet_winter_best') || 0);
+  let combo = 1;
+  let score = 0;
+  let introTimer = 0;
+  let crashTimer = 0;
+  let shakeIntensity = 0;
+  let globalTime = 0;
+  let stageProgress = 0;
+  let stageLength = 2400;
+  let cameraY = 0;
+  let windForce = 0;
+
+  // Orbs configuration
+  const ORB_COLORS = {
+    cyan: { main: '#38bdf8', light: '#e0f2fe', dark: '#0369a1', glow: 'rgba(56, 189, 248, 0.55)' },
+    ruby: { main: '#fb7185', light: '#ffe4e6', dark: '#be123c', glow: 'rgba(251, 113, 133, 0.55)' }
+  };
+
+  let trails = { cyan: [], ruby: [] };
+  let obstacles = [];
+  let collectibles = [];
+  let particles = [];
+  let floatingTexts = [];
+  let paintSplats = []; // Persistent impact marks per stage attempt
+
+  // Background Parallax Layers
+  const bgStars = Array.from({ length: 75 }, () => ({
+    x: Math.random(),
+    y: Math.random() * 0.72,
+    r: 0.6 + Math.random() * 1.5,
+    phase: Math.random() * Math.PI * 2,
+    speed: 0.8 + Math.random() * 1.5
+  }));
+
+  const snowflakes = Array.from({ length: 110 }, (_, i) => {
+    const layer = i < 45 ? 0 : (i < 90 ? 1 : 2); // 0: far, 1: mid, 2: near bokeh
+    return {
+      x: Math.random() * 2000,
+      y: Math.random() * 1200,
+      layer,
+      r: layer === 0 ? (1 + Math.random() * 1.2) : (layer === 1 ? (2 + Math.random() * 1.8) : (4.5 + Math.random() * 3.5)),
+      speedY: layer === 0 ? (18 + Math.random() * 16) : (layer === 1 ? (36 + Math.random() * 24) : (65 + Math.random() * 35)),
+      swayAmp: 12 + layer * 14,
+      swayFreq: 0.6 + Math.random() * 0.9,
+      phase: Math.random() * Math.PI * 2,
+      alpha: layer === 0 ? 0.35 : (layer === 1 ? 0.68 : 0.22)
+    };
+  });
+
+  // ==========================================
+  // 12 HAND-CRAFTED WINTER CHAPTERS
+  // ==========================================
+  const STAGES = [
+    {
+      name: 'ГЛАВА I • ПЕРВЫЙ СНЕГ',
+      quote: '«Два огонька в зимней ночи вращаются в едином такте.»',
+      biome: 'starlight',
+      speed: 225,
+      wind: 0,
+      build: (cx, r) => [
+        { type: 'block', x: cx - r * 1.35, y: -320, w: r * 1.15, h: 34, starX: cx + r * 0.85, starY: -320 },
+        { type: 'block', x: cx + r * 0.2, y: -660, w: r * 1.15, h: 34, starX: cx - r * 0.85, starY: -660 },
+        { type: 'block', x: cx - r * 1.35, y: -1020, w: r * 1.15, h: 34 },
+        { type: 'block', x: cx + r * 0.2, y: -1360, w: r * 1.15, h: 34, starX: cx, starY: -1520 }
+      ]
+    },
+    {
+      name: 'ГЛАВА II • ЛЕДЯНОЕ ЗЕРКАЛО',
+      quote: '«Чтобы пройти сквозь стужу, нужно научиться уступать друг другу.»',
+      biome: 'starlight',
+      speed: 240,
+      wind: 0,
+      build: (cx, r) => [
+        { type: 'center', x: cx - r * 0.42, y: -340, w: r * 0.84, h: 36, starX: cx - r * 1.15, starY: -340 },
+        { type: 'split', gap: r * 0.92, y: -720, h: 34, starX: cx, starY: -720 },
+        { type: 'center', x: cx - r * 0.45, y: -1100, w: r * 0.9, h: 36, starX: cx + r * 1.15, starY: -1100 },
+        { type: 'split', gap: r * 0.88, y: -1480, h: 34 }
+      ]
+    },
+    {
+      name: 'ГЛАВА III • ДЫХАНИЕ ПУЛЬСА',
+      quote: '«Даже замерзший лед помнит ритм живого сердца.»',
+      biome: 'aurora',
+      speed: 245,
+      wind: 0,
+      build: (cx, r) => [
+        { type: 'pulse', x: cx - r * 0.45, y: -340, w: r * 0.9, h: 36, pulseAmp: 0.28, starX: cx, starY: -520 },
+        { type: 'block', x: cx - r * 1.4, y: -720, w: r * 1.15, h: 34 },
+        { type: 'pulse', x: cx + r * 0.15, y: -1080, w: r * 1.15, h: 34, pulseAmp: 0.26, starX: cx - r * 0.85, starY: -1080 },
+        { type: 'center', x: cx - r * 0.46, y: -1460, w: r * 0.92, h: 36 }
+      ]
+    },
+    {
+      name: 'ГЛАВА IV • МАЯТНИК ВЬЮГИ',
+      quote: '«Не борись с движением — стань его частью.»',
+      biome: 'aurora',
+      speed: 255,
+      wind: 0,
+      build: (cx, r) => [
+        { type: 'mover', cx, y: -360, w: r * 0.95, h: 34, range: r * 0.78, freq: 1.5, phase: 0, starX: cx, starY: -540 },
+        { type: 'mover', cx, y: -780, w: r * 0.95, h: 34, range: r * 0.78, freq: 1.5, phase: Math.PI },
+        { type: 'split', gap: r * 0.9, y: -1180, h: 34, starX: cx, starY: -1180 },
+        { type: 'mover', cx, y: -1580, w: r * 1.0, h: 34, range: r * 0.82, freq: 1.75, phase: 0.5 }
+      ]
+    },
+    {
+      name: 'ГЛАВА V • СЕВЕРНЫЙ ВЕТЕР',
+      quote: '«Когда ветер сбивает с пути, держи курс еще бережнее.»',
+      biome: 'blizzard',
+      speed: 250,
+      wind: 26,
+      build: (cx, r) => [
+        { type: 'block', x: cx - r * 1.35, y: -340, w: r * 1.15, h: 34, starX: cx + r * 0.85, starY: -340 },
+        { type: 'center', x: cx - r * 0.44, y: -740, w: r * 0.88, h: 36 },
+        { type: 'block', x: cx + r * 0.2, y: -1140, w: r * 1.15, h: 34, starX: cx - r * 0.85, starY: -1140 },
+        { type: 'split', gap: r * 0.92, y: -1540, h: 34 }
+      ]
+    },
+    {
+      name: 'ГЛАВА VI • СНЕЖНАЯ МЕЛЬНИЦА',
+      quote: '«В центре вихря всегда царит спокойствие.»',
+      biome: 'aurora',
+      speed: 255,
+      wind: 0,
+      build: (cx, r) => [
+        { type: 'spinner', x: cx, y: -420, len: r * 1.75, thick: 26, rotSpeed: 1.25, angle: 0, starX: cx, starY: -660 },
+        { type: 'split', gap: r * 0.92, y: -920, h: 34 },
+        { type: 'spinner', x: cx, y: -1380, len: r * 1.8, thick: 26, rotSpeed: -1.35, angle: 0.7, starX: cx, starY: -1620 }
+      ]
+    },
+    {
+      name: 'ГЛАВА VII • ХРУСТАЛЬНЫЙ КОРИДОР',
+      quote: '«Узкая тропа требует абсолютного доверия.»',
+      biome: 'crystal',
+      speed: 265,
+      wind: 0,
+      build: (cx, r) => [
+        { type: 'split', gap: r * 0.85, y: -340, h: 36, starX: cx, starY: -340 },
+        { type: 'split', gap: r * 0.82, y: -680, h: 36 },
+        { type: 'pulse', x: cx - r * 0.42, y: -1060, w: r * 0.84, h: 36, pulseAmp: 0.25, starX: cx - r * 1.1, starY: -1060 },
+        { type: 'split', gap: r * 0.82, y: -1460, h: 36 },
+        { type: 'split', gap: r * 0.80, y: -1780, h: 36, starX: cx, starY: -1780 }
+      ]
+    },
+    {
+      name: 'ГЛАВА VIII • ТАНЕЦ ДВУХ ТЕНЕЙ',
+      quote: '«Отражение и свет никогда не сталкиваются.»',
+      biome: 'crystal',
+      speed: 270,
+      wind: -22,
+      build: (cx, r) => [
+        { type: 'mover', cx, y: -360, w: r * 0.92, h: 34, range: r * 0.82, freq: 1.8, phase: 0, starX: cx, starY: -560 },
+        { type: 'block', x: cx - r * 1.4, y: -760, w: r * 1.15, h: 34 },
+        { type: 'block', x: cx + r * 0.25, y: -1080, w: r * 1.15, h: 34, starX: cx - r * 0.85, starY: -1080 },
+        { type: 'spinner', x: cx, y: -1520, len: r * 1.82, thick: 26, rotSpeed: 1.45, angle: 0.2 }
+      ]
+    },
+    {
+      name: 'ГЛАВА IX • СЕРДЦЕ ЛЕДНИКА',
+      quote: '«За каждым поворотом открывается новое небо.»',
+      biome: 'aurora',
+      speed: 278,
+      wind: 0,
+      build: (cx, r) => [
+        { type: 'pulse', x: cx - r * 1.38, y: -340, w: r * 1.1, h: 34, pulseAmp: 0.26, starX: cx + r * 0.85, starY: -340 },
+        { type: 'pulse', x: cx + r * 0.28, y: -680, w: r * 1.1, h: 34, pulseAmp: 0.26 },
+        { type: 'spinner', x: cx, y: -1120, len: r * 1.85, thick: 26, rotSpeed: -1.5, angle: 0, starX: cx, starY: -1360 },
+        { type: 'mover', cx, y: -1620, w: r * 0.95, h: 34, range: r * 0.85, freq: 1.9, phase: 1.1 }
+      ]
+    },
+    {
+      name: 'ГЛАВА X • ВСТРЕЧНЫЙ ПОТОК',
+      quote: '«Гармония рождается там, где стихии спорят.»',
+      biome: 'blizzard',
+      speed: 282,
+      wind: 30,
+      build: (cx, r) => [
+        { type: 'center', x: cx - r * 0.45, y: -350, w: r * 0.9, h: 36, starX: cx + r * 1.15, starY: -350 },
+        { type: 'split', gap: r * 0.84, y: -740, h: 36 },
+        { type: 'mover', cx, y: -1140, w: r * 0.95, h: 34, range: r * 0.8, freq: 1.85, phase: 0, starX: cx, starY: -1340 },
+        { type: 'spinner', x: cx, y: -1620, len: r * 1.84, thick: 26, rotSpeed: 1.5, angle: 0.4 }
+      ]
+    },
+    {
+      name: 'ГЛАВА XI • ПОЛЯРНАЯ ЗВЕЗДА',
+      quote: '«Почти у вершины. Дыши ровно, смотри вперед.»',
+      biome: 'crystal',
+      speed: 290,
+      wind: 0,
+      build: (cx, r) => [
+        { type: 'spinner', x: cx, y: -400, len: r * 1.85, thick: 26, rotSpeed: 1.55, angle: 0, starX: cx, starY: -640 },
+        { type: 'split', gap: r * 0.82, y: -900, h: 36 },
+        { type: 'pulse', x: cx - r * 0.45, y: -1280, w: r * 0.9, h: 36, pulseAmp: 0.28, starX: cx - r * 1.1, starY: -1280 },
+        { type: 'mover', cx, y: -1680, w: r * 0.96, h: 34, range: r * 0.86, freq: 2.0, phase: 0.5 },
+        { type: 'split', gap: r * 0.82, y: -2040, h: 36 }
+      ]
+    },
+    {
+      name: 'ГЛАВА XII • ЗИМНЕЕ СОЛНЦЕСТОЯНИЕ',
+      quote: '«Самая длинная ночь уступает место первому рассвету.»',
+      biome: 'aurora',
+      speed: 298,
+      wind: 18,
+      build: (cx, r) => [
+        { type: 'block', x: cx - r * 1.38, y: -340, w: r * 1.14, h: 34, starX: cx + r * 0.85, starY: -340 },
+        { type: 'block', x: cx + r * 0.24, y: -660, w: r * 1.14, h: 34 },
+        { type: 'spinner', x: cx, y: -1080, len: r * 1.86, thick: 26, rotSpeed: -1.6, angle: 0.3, starX: cx, starY: -1320 },
+        { type: 'mover', cx, y: -1580, w: r * 0.95, h: 34, range: r * 0.85, freq: 2.05, phase: 0 },
+        { type: 'split', gap: r * 0.80, y: -1960, h: 36, starX: cx, starY: -1960 },
+        { type: 'spinner', x: cx, y: -2380, len: r * 1.88, thick: 26, rotSpeed: 1.65, angle: 1.0 }
+      ]
+    }
+  ];
+
+  // ==========================================
+  // GEOMETRY & STAGE BUILDER
+  // ==========================================
+  function getRingMetrics() {
+    const cx = W * 0.5;
+    const cy = H * 0.76;
+    const radius = Math.min(W * 0.25, H * 0.17, 138);
+    const orbR = Math.max(12, radius * 0.125);
+    return { cx, cy, radius, orbR };
+  }
+
+  function showQuote(stageTitle, text) {
+    quoteStage.textContent = stageTitle;
+    quoteText.textContent = text;
+    quoteBanner.classList.add('visible');
+    clearTimeout(showQuote._t);
+    showQuote._t = setTimeout(() => {
+      quoteBanner.classList.remove('visible');
+    }, 2800);
+  }
+
+  function loadStage(idx, resetSplats = true) {
+    currentStageIdx = idx % STAGES.length;
+    const stage = STAGES[currentStageIdx];
+    const { cx, radius } = getRingMetrics();
+
+    angle = 0;
+    angularVel = 0;
+    trails.cyan = [];
+    trails.ruby = [];
+    obstacles = [];
+    collectibles = [];
+    floatingTexts = [];
+    if (resetSplats) paintSplats = [];
+
+    windForce = stage.wind || 0;
+    const rawItems = stage.build(cx, radius);
+    let minY = -1200;
+
+    rawItems.forEach((item, i) => {
+      const lights = generateFairyLights(item);
+      obstacles.push({
+        ...item,
+        id: i,
+        baseW: item.w || 0,
+        baseGap: item.gap || 0,
+        nearMissed: false,
+        glowCyan: 0,
+        glowRuby: 0,
+        lights
+      });
+      if (item.y < minY) minY = item.y;
+      if (item.starX !== undefined && item.starY !== undefined) {
+        collectibles.push({
+          x: item.starX,
+          y: item.starY,
+          r: 11,
+          collected: false,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+    });
+
+    stageLength = Math.abs(minY) + 460;
+    stageProgress = 0;
+    cameraY = 0;
+    gameState = STATE.INTRO;
+    introTimer = 1.45;
+
+    hudMode.textContent = stage.name.split('•')[0].trim();
+    hudProgress.textContent = '0%';
+    showQuote(stage.name, stage.quote);
+  }
+
+  // Endless mode procedural generator
+  let endlessNextY = -360;
+  let endlessCount = 0;
+  function initEndless() {
+    const { cx, radius } = getRingMetrics();
+    angle = 0;
+    angularVel = 0;
+    trails.cyan = [];
+    trails.ruby = [];
+    obstacles = [];
+    collectibles = [];
+    floatingTexts = [];
+    paintSplats = [];
+    score = 0;
+    combo = 1;
+    endlessNextY = -360;
+    endlessCount = 0;
+    windForce = 0;
+
+    for (let i = 0; i < 8; i++) spawnEndlessObstacle(cx, radius);
+
+    gameState = STATE.INTRO;
+    introTimer = 1.2;
+    hudMode.textContent = 'БЕСКОНЕЧНОСТЬ';
+    hudProgress.textContent = '0 м';
+    showQuote('БЕСКОНЕЧНАЯ ВЬЮГА', '«Сколько огней ты сможешь провести сквозь ночную метель?»');
+  }
+
+  function spawnEndlessObstacle(cx, r) {
+    const types = ['blockL', 'blockR', 'center', 'split', 'mover', 'pulse', 'spinner'];
+    const pick = types[Math.floor(Math.random() * types.length)];
+    const y = endlessNextY;
+    let item = { y, id: endlessCount++, nearMissed: false, glowCyan: 0, glowRuby: 0 };
+
+    if (pick === 'blockL') {
+      item = { ...item, type: 'block', x: cx - r * 1.38, w: r * 1.15, h: 34 };
+      if (Math.random() > 0.45) collectibles.push({ x: cx + r * 0.85, y, r: 11, collected: false, phase: 0 });
+    } else if (pick === 'blockR') {
+      item = { ...item, type: 'block', x: cx + r * 0.23, w: r * 1.15, h: 34 };
+      if (Math.random() > 0.45) collectibles.push({ x: cx - r * 0.85, y, r: 11, collected: false, phase: 0 });
+    } else if (pick === 'center') {
+      item = { ...item, type: 'center', x: cx - r * 0.45, w: r * 0.9, h: 36 };
+      if (Math.random() > 0.5) collectibles.push({ x: cx + (Math.random() > 0.5 ? 1 : -1) * r * 1.12, y, r: 11, collected: false, phase: 0 });
+    } else if (pick === 'split') {
+      item = { ...item, type: 'split', gap: r * 0.86, h: 34 };
+      if (Math.random() > 0.4) collectibles.push({ x: cx, y, r: 11, collected: false, phase: 0 });
+    } else if (pick === 'mover') {
+      item = { ...item, type: 'mover', cx, w: r * 0.94, h: 34, range: r * 0.82, freq: 1.65 + Math.random() * 0.45, phase: Math.random() * Math.PI };
+    } else if (pick === 'pulse') {
+      item = { ...item, type: 'pulse', x: cx - r * 0.45, w: r * 0.9, h: 36, pulseAmp: 0.26 };
+    } else if (pick === 'spinner') {
+      item = { ...item, type: 'spinner', x: cx, len: r * 1.82, thick: 26, rotSpeed: (Math.random() > 0.5 ? 1 : -1) * 1.4, angle: Math.random() * Math.PI };
+      endlessNextY -= 110;
+    }
+
+    item.baseW = item.w || 0;
+    item.baseGap = item.gap || 0;
+    item.lights = generateFairyLights(item);
+    obstacles.push(item);
+    endlessNextY -= (365 + Math.random() * 65);
+  }
+
+  function generateFairyLights(item) {
+    const palette = ['#ffd166', '#38bdf8', '#fb7185', '#4ade80'];
+    const count = item.type === 'spinner' ? 6 : 5;
+    return Array.from({ length: count }, (_, i) => ({
+      t: (i + 0.5) / count,
+      color: palette[(i + Math.floor(Math.random() * 4)) % palette.length],
+      phase: Math.random() * Math.PI * 2
+    }));
+  }
+
+  // ==========================================
+  // INPUT HANDLING
+  // ==========================================
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
+      inputLeft = true;
+      audio.init();
+    }
+    if (e.code === 'ArrowRight' || e.code === 'KeyD') {
+      inputRight = true;
+      audio.init();
+    }
+  });
+
+  window.addEventListener('keyup', (e) => {
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') inputLeft = false;
+    if (e.code === 'ArrowRight' || e.code === 'KeyD') inputRight = false;
+  });
+
+  function updateTouchState(touches) {
+    let l = false, r = false;
+    for (let i = 0; i < touches.length; i++) {
+      if (touches[i].clientX < W * 0.5) l = true;
+      else r = true;
+    }
+    inputLeft = l;
+    inputRight = r;
+    zoneLeft.classList.toggle('active', l && gameState === STATE.PLAYING);
+    zoneRight.classList.toggle('active', r && gameState === STATE.PLAYING);
+  }
+
+  canvas.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    audio.init();
+    updateTouchState(e.touches);
+  }, { passive: false });
+
+  canvas.addEventListener('touchmove', (e) => {
+    e.preventDefault();
+    updateTouchState(e.touches);
+  }, { passive: false });
+
+  canvas.addEventListener('touchend', (e) => {
+    e.preventDefault();
+    updateTouchState(e.touches);
+  }, { passive: false });
+
+  canvas.addEventListener('mousedown', (e) => {
+    audio.init();
+    if (e.clientX < W * 0.5) inputLeft = true;
+    else inputRight = true;
+  });
+  window.addEventListener('mouseup', () => {
+    inputLeft = false;
+    inputRight = false;
+  });
+
+  btnAudio.addEventListener('click', () => audio.toggleMute());
+
+  btnMenu.addEventListener('click', () => {
+    gameState = STATE.MENU;
+    overlay.classList.remove('hidden');
+    btnMenu.style.display = 'none';
+    quoteBanner.classList.remove('visible');
+  });
+
+  btnCampaign.addEventListener('click', () => {
+    audio.init();
+    gameMode = 'campaign';
+    overlay.classList.add('hidden');
+    btnMenu.style.display = 'inline-flex';
+    loadStage(0, true);
+  });
+
+  btnEndless.addEventListener('click', () => {
+    audio.init();
+    gameMode = 'endless';
+    overlay.classList.add('hidden');
+    btnMenu.style.display = 'inline-flex';
+    initEndless();
+  });
+
+  // ==========================================
+  // PARTICLES & EFFECTS
+  // ==========================================
+  function spawnExplosion(x, y, colorObj) {
+    for (let i = 0; i < 34; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const spd = 60 + Math.random() * 260;
+      particles.push({
+        x, y,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd - 60,
+        gravity: 340,
+        size: 2.5 + Math.random() * 4.5,
+        color: i % 3 === 0 ? '#ffffff' : colorObj.main,
+        alpha: 1,
+        life: 0.7 + Math.random() * 0.5,
+        maxLife: 1.2,
+        shard: i % 2 === 0,
+        rot: Math.random() * Math.PI,
+        vRot: (Math.random() - 0.5) * 10
+      });
+    }
+  }
+
+  function spawnStarBurst(x, y) {
+    for (let i = 0; i < 18; i++) {
+      const a = (i / 18) * Math.PI * 2;
+      const spd = 45 + Math.random() * 110;
+      particles.push({
+        x, y,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd,
+        gravity: 0,
+        size: 2.5 + Math.random() * 2.5,
+        color: i % 2 === 0 ? '#ffd166' : '#ffffff',
+        alpha: 1,
+        life: 0.55,
+        maxLife: 0.55,
+        shard: false,
+        rot: 0,
+        vRot: 0
+      });
+    }
+  }
+
+  function addFloatingText(x, y, text, color = '#ffd166') {
+    floatingTexts.push({ x, y, text, color, life: 1.0, maxLife: 1.0 });
+  }
+
+  // ==========================================
+  // COLLISION DETECTION
+  // ==========================================
+  function circleRectDist(cx, cy, rx, ry, rw, rh) {
+    const closestX = Math.max(rx, Math.min(cx, rx + rw));
+    const closestY = Math.max(ry, Math.min(cy, ry + rh));
+    const dx = cx - closestX;
+    const dy = cy - closestY;
+    return {
+      dist: Math.hypot(dx, dy),
+      closestX,
+      closestY
+    };
+  }
+
+  function circleRotatedRectDist(cx, cy, bx, by, len, thick, rot) {
+    const dx = cx - bx;
+    const dy = cy - by;
+    const cos = Math.cos(-rot);
+    const sin = Math.sin(-rot);
+    const localX = dx * cos - dy * sin;
+    const localY = dx * sin + dy * cos;
+
+    const halfW = len * 0.5;
+    const halfH = thick * 0.5;
+    const clampedX = Math.max(-halfW, Math.min(localX, halfW));
+    const clampedY = Math.max(-halfH, Math.min(localY, halfH));
+    const dist = Math.hypot(localX - clampedX, localY - clampedY);
+
+    // Transform closest point back to world space
+    const wCos = Math.cos(rot);
+    const wSin = Math.sin(rot);
+    return {
+      dist,
+      closestX: bx + clampedX * wCos - clampedY * wSin,
+      closestY: by + clampedX * wSin + clampedY * wCos,
+      localX: clampedX,
+      localY: clampedY
+    };
+  }
+
+  // ==========================================
+  // UPDATE LOOP
+  // ==========================================
+  function update(dt) {
+    globalTime += dt;
+
+    // Snowflakes always drift gently
+    snowflakes.forEach(s => {
+      s.y += s.speedY * dt;
+      s.x += (Math.sin(globalTime * s.swayFreq + s.phase) * s.swayAmp + windForce * (0.4 + s.layer * 0.35)) * dt;
+      if (s.y > H + 20) {
+        s.y = -20;
+        s.x = Math.random() * W;
+      }
+      if (s.x > W + 30) s.x = -30;
+      if (s.x < -30) s.x = W + 30;
+    });
+
+    // Update particles
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.vy += p.gravity * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.rot += p.vRot * dt;
+      p.life -= dt;
+      p.alpha = Math.max(0, p.life / p.maxLife);
+      if (p.life <= 0) particles.splice(i, 1);
+    }
+
+    for (let i = floatingTexts.length - 1; i >= 0; i--) {
+      const ft = floatingTexts[i];
+      ft.y -= 36 * dt;
+      ft.life -= dt;
+      if (ft.life <= 0) floatingTexts.splice(i, 1);
+    }
+
+    if (shakeIntensity > 0) {
+      shakeIntensity = Math.max(0, shakeIntensity - dt * 28);
+    }
+
+    if (gameState === STATE.MENU) {
+      angle += 1.05 * dt;
+      updateTrails();
+      return;
+    }
+
+    if (gameState === STATE.INTRO) {
+      introTimer -= dt;
+      // Smooth responsive rotation even during intro
+      updateRotation(dt);
+      updateTrails();
+      if (introTimer <= 0) {
+        gameState = STATE.PLAYING;
+      }
+      return;
+    }
+
+    if (gameState === STATE.CRASHING) {
+      crashTimer -= dt;
+      if (crashTimer <= 0) {
+        if (gameMode === 'campaign') {
+          loadStage(currentStageIdx, false); // Keep paint splats!
+        } else {
+          initEndless();
+        }
+      }
+      return;
+    }
+
+    if (gameState === STATE.COMPLETE) {
+      angle += 1.8 * dt;
+      updateTrails();
+      return;
+    }
+
+    // STATE.PLAYING
+    updateRotation(dt);
+    updateTrails();
+
+    const { cx, cy, radius, orbR } = getRingMetrics();
+    const stage = STAGES[currentStageIdx];
+    const scrollSpeed = gameMode === 'campaign'
+      ? stage.speed
+      : Math.min(340, 235 + score * 0.035);
+
+    // Wind shifts gradually in endless mode
+    if (gameMode === 'endless') {
+      const cycle = Math.floor(score / 1800) % 3;
+      const targetWind = cycle === 1 ? 24 : (cycle === 2 ? -24 : 0);
+      windForce += (targetWind - windForce) * dt * 0.8;
+    }
+
+    const dy = scrollSpeed * dt;
+    stageProgress += dy;
+    score += dy * 0.25;
+
+    if (gameMode === 'campaign') {
+      const pct = Math.min(100, Math.floor((stageProgress / stageLength) * 100));
+      hudProgress.textContent = `${pct}%`;
+      if (stageProgress >= stageLength) {
+        gameState = STATE.COMPLETE;
+        audio.playStageClear();
+        const nextIdx = (currentStageIdx + 1) % STAGES.length;
+        showQuote(
+          currentStageIdx === STAGES.length - 1 ? 'ВСЕ ГЛАВЫ ПРОЙДЕНЫ!' : 'ГЛАВА ЗАВЕРШЕНА',
+          currentStageIdx === STAGES.length - 1
+            ? '«Вы провели свет сквозь всю зимнюю ночь. С Новым годом!»'
+            : '«Свет становится ярче с каждым шагом...»'
+        );
+        setTimeout(() => {
+          if (gameState === STATE.COMPLETE) loadStage(nextIdx, true);
+        }, 2300);
+        return;
+      }
+    } else {
+      const meters = Math.floor(score);
+      if (meters > bestEndless) {
+        bestEndless = meters;
+        localStorage.setItem('duet_winter_best', bestEndless);
+      }
+      hudProgress.textContent = `${meters} м • РЕКОРД ${bestEndless} м`;
+    }
+
+    const orbCyan = {
+      x: cx + Math.cos(angle) * radius,
+      y: cy + Math.sin(angle) * radius
+    };
+    const orbRuby = {
+      x: cx + Math.cos(angle + Math.PI) * radius,
+      y: cy + Math.sin(angle + Math.PI) * radius
+    };
+
+    // Update collectibles
+    collectibles.forEach(c => {
+      if (c.collected) return;
+      c.y += dy;
+      c.phase += dt * 4;
+      const d1 = Math.hypot(orbCyan.x - c.x, orbCyan.y - c.y);
+      const d2 = Math.hypot(orbRuby.x - c.x, orbRuby.y - c.y);
+      if (d1 < orbR + c.r + 4 || d2 < orbR + c.r + 4) {
+        c.collected = true;
+        starsCollected++;
+        localStorage.setItem('duet_winter_stars', starsCollected);
+        hudStars.textContent = starsCollected;
+        audio.playStar();
+        spawnStarBurst(c.x, c.y);
+        addFloatingText(c.x, c.y - 12, '+1 ★', '#ffd166');
+      }
+    });
+
+    // Update & check obstacles
+    for (let i = obstacles.length - 1; i >= 0; i--) {
+      const ob = obstacles[i];
+      ob.y += dy;
+
+      if (ob.type === 'mover') {
+        ob.x = ob.cx + Math.sin(globalTime * ob.freq + ob.phase) * ob.range - ob.w * 0.5;
+      } else if (ob.type === 'pulse') {
+        const scale = 1 + Math.sin(globalTime * 4.2) * ob.pulseAmp;
+        const center = ob.x + ob.w * 0.5;
+        ob.w = ob.baseW * scale;
+        ob.x = center - ob.w * 0.5;
+      } else if (ob.type === 'spinner') {
+        ob.angle += ob.rotSpeed * dt;
+      }
+
+      // Check collisions and near-miss proximity glow
+      let hit = null;
+      let minDistAny = 999;
+      let minDistCyan = 999;
+      let minDistRuby = 999;
+
+      if (ob.type === 'split') {
+        const leftW = Math.max(20, (cx - ob.gap) - (cx - radius * 2.2));
+        const leftX = cx - radius * 2.2;
+        const rightX = cx + ob.gap;
+        const rightW = radius * 2.2 - ob.gap;
+
+        const cL = circleRectDist(orbCyan.x, orbCyan.y, leftX, ob.y, leftW, ob.h);
+        const cR = circleRectDist(orbCyan.x, orbCyan.y, rightX, ob.y, rightW, ob.h);
+        const rL = circleRectDist(orbRuby.x, orbRuby.y, leftX, ob.y, leftW, ob.h);
+        const rR = circleRectDist(orbRuby.x, orbRuby.y, rightX, ob.y, rightW, ob.h);
+
+        minDistCyan = Math.min(cL.dist, cR.dist);
+        minDistRuby = Math.min(rL.dist, rR.dist);
+
+        if (cL.dist < orbR - 1.5) hit = { orb: 'cyan', pt: cL };
+        else if (cR.dist < orbR - 1.5) hit = { orb: 'cyan', pt: cR };
+        else if (rL.dist < orbR - 1.5) hit = { orb: 'ruby', pt: rL };
+        else if (rR.dist < orbR - 1.5) hit = { orb: 'ruby', pt: rR };
+      } else if (ob.type === 'spinner') {
+        // Two perpendicular bars forming a cross
+        const c1 = circleRotatedRectDist(orbCyan.x, orbCyan.y, ob.x, ob.y, ob.len, ob.thick, ob.angle);
+        const c2 = circleRotatedRectDist(orbCyan.x, orbCyan.y, ob.x, ob.y, ob.len, ob.thick, ob.angle + Math.PI * 0.5);
+        const r1 = circleRotatedRectDist(orbRuby.x, orbRuby.y, ob.x, ob.y, ob.len, ob.thick, ob.angle);
+        const r2 = circleRotatedRectDist(orbRuby.x, orbRuby.y, ob.x, ob.y, ob.len, ob.thick, ob.angle + Math.PI * 0.5);
+
+        minDistCyan = Math.min(c1.dist, c2.dist);
+        minDistRuby = Math.min(r1.dist, r2.dist);
+
+        if (c1.dist < orbR - 1.5) hit = { orb: 'cyan', pt: c1, isSpinner: true, barIdx: 0 };
+        else if (c2.dist < orbR - 1.5) hit = { orb: 'cyan', pt: c2, isSpinner: true, barIdx: 1 };
+        else if (r1.dist < orbR - 1.5) hit = { orb: 'ruby', pt: r1, isSpinner: true, barIdx: 0 };
+        else if (r2.dist < orbR - 1.5) hit = { orb: 'ruby', pt: r2, isSpinner: true, barIdx: 1 };
+      } else {
+        const cRes = circleRectDist(orbCyan.x, orbCyan.y, ob.x, ob.y, ob.w, ob.h);
+        const rRes = circleRectDist(orbRuby.x, orbRuby.y, ob.x, ob.y, ob.w, ob.h);
+        minDistCyan = cRes.dist;
+        minDistRuby = rRes.dist;
+
+        if (cRes.dist < orbR - 1.5) hit = { orb: 'cyan', pt: cRes };
+        else if (rRes.dist < orbR - 1.5) hit = { orb: 'ruby', pt: rRes };
+      }
+
+      // Dynamic light reflection on ice blocks when orbs pass close
+      ob.glowCyan = Math.max(0, 1 - (minDistCyan - orbR) / 75);
+      ob.glowRuby = Math.max(0, 1 - (minDistRuby - orbR) / 75);
+      minDistAny = Math.min(minDistCyan, minDistRuby);
+
+      // Near-miss bonus check
+      if (!hit && !ob.nearMissed && ob.y > cy + orbR && minDistAny < orbR + 13) {
+        ob.nearMissed = true;
+        combo = Math.min(8, combo + 1);
+        hudComboWrap.style.display = 'inline';
+        hudCombo.textContent = `x${combo}`;
+        audio.playNearMiss();
+        const midX = minDistCyan < minDistRuby ? orbCyan.x : orbRuby.x;
+        const midY = minDistCyan < minDistRuby ? orbCyan.y : orbRuby.y;
+        addFloatingText(midX, midY - 18, `НА ВОЛОСКЕ! x${combo}`, '#bae6fd');
+      }
+
+      if (hit) {
+        const pos = hit.orb === 'cyan' ? orbCyan : orbRuby;
+        const col = hit.orb === 'cyan' ? ORB_COLORS.cyan : ORB_COLORS.ruby;
+        spawnExplosion(pos.x, pos.y, col);
+        audio.playCrash();
+        shakeIntensity = 12;
+        combo = 1;
+        hudComboWrap.style.display = 'none';
+
+        // Record persistent paint splat on this obstacle
+        if (ob.type === 'spinner') {
+          paintSplats.push({
+            obId: ob.id,
+            isSpinner: true,
+            barIdx: hit.barIdx,
+            localX: hit.pt.localX,
+            localY: hit.pt.localY,
+            color: col.main,
+            r: 8 + Math.random() * 5
+          });
+        } else {
+          paintSplats.push({
+            obId: ob.id,
+            isSpinner: false,
+            relX: hit.pt.closestX - (ob.x || 0),
+            relY: hit.pt.closestY - ob.y,
+            color: col.main,
+            r: 8 + Math.random() * 5
+          });
+        }
+
+        gameState = STATE.CRASHING;
+        crashTimer = 0.72;
+        return;
+      }
+
+      if (ob.y > H + 260) {
+        obstacles.splice(i, 1);
+        if (gameMode === 'endless') {
+          endlessNextY += dy;
+          spawnEndlessObstacle(cx, radius);
+        }
+      }
+    }
+  }
+
+  function updateRotation(dt) {
+    const accel = 28.0;
+    const maxSpeed = 4.65;
+    const damping = 12.0;
+
+    let dir = 0;
+    if (inputLeft) dir -= 1;
+    if (inputRight) dir += 1;
+
+    // Subtle wind torque influence
+    const windTorque = windForce * 0.012;
+
+    if (dir !== 0) {
+      angularVel += (dir * accel + windTorque) * dt;
+      angularVel = Math.max(-maxSpeed, Math.min(maxSpeed, angularVel));
+    } else {
+      angularVel += windTorque * dt;
+      angularVel *= Math.exp(-damping * dt);
+    }
+    angle += angularVel * dt;
+  }
+
+  function updateTrails() {
+    const { cx, cy, radius } = getRingMetrics();
+    const x1 = cx + Math.cos(angle) * radius;
+    const y1 = cy + Math.sin(angle) * radius;
+    const x2 = cx + Math.cos(angle + Math.PI) * radius;
+    const y2 = cy + Math.sin(angle + Math.PI) * radius;
+
+    trails.cyan.unshift({ x: x1, y: y1 });
+    trails.ruby.unshift({ x: x2, y: y2 });
+    if (trails.cyan.length > 22) trails.cyan.pop();
+    if (trails.ruby.length > 22) trails.ruby.pop();
+  }
+
+  // ==========================================
+  // RENDERING (2.5D DEPTH, AURORA, ICE BLOCKS, BAUBLES)
+  // ==========================================
+  function drawBackground() {
+    const stage = STAGES[currentStageIdx] || STAGES[0];
+    const biome = gameMode === 'endless' ? 'aurora' : stage.biome;
+
+    // Deep winter sky gradient
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    if (biome === 'crystal') {
+      sky.addColorStop(0, '#040b1a');
+      sky.addColorStop(0.55, '#0b1e3d');
+      sky.addColorStop(1, '#122b4f');
+    } else if (biome === 'blizzard') {
+      sky.addColorStop(0, '#060c18');
+      sky.addColorStop(0.6, '#102038');
+      sky.addColorStop(1, '#1a2f4a');
+    } else {
+      sky.addColorStop(0, '#030814');
+      sky.addColorStop(0.55, '#081830');
+      sky.addColorStop(1, '#0f2744');
+    }
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    // Twinkling stars
+    bgStars.forEach(st => {
+      const a = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(globalTime * st.speed + st.phase));
+      ctx.fillStyle = `rgba(235, 246, 255, ${a})`;
+      ctx.beginPath();
+      ctx.arc(st.x * W, st.y * H, st.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Northern Lights (Aurora Borealis ribbons)
+    if (biome === 'aurora' || biome === 'starlight') {
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      for (let band = 0; band < 2; band++) {
+        const grad = ctx.createLinearGradient(0, H * 0.08, 0, H * 0.45);
+        if (band === 0) {
+          grad.addColorStop(0, 'rgba(45, 212, 191, 0)');
+          grad.addColorStop(0.5, 'rgba(45, 212, 191, 0.09)');
+          grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        } else {
+          grad.addColorStop(0, 'rgba(167, 139, 250, 0)');
+          grad.addColorStop(0.5, 'rgba(129, 140, 248, 0.07)');
+          grad.addColorStop(1, 'rgba(45, 212, 191, 0)');
+        }
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(0, H * 0.45);
+        for (let x = 0; x <= W; x += 40) {
+          const wave = Math.sin(x * 0.004 + globalTime * 0.45 + band * 2) * 38
+                     + Math.cos(x * 0.009 - globalTime * 0.3) * 18;
+          ctx.lineTo(x, H * (0.18 + band * 0.06) + wave);
+        }
+        ctx.lineTo(W, H * 0.45);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Parallax Distant Snow Mountains (2.5D depth)
+    drawMountainLayer(H * 0.86, 110, 0.0022, 1.2, 'rgba(13, 31, 58, 0.72)');
+    drawMountainLayer(H * 0.92, 75, 0.0036, 2.8, 'rgba(9, 22, 42, 0.92)');
+
+    // Far & Mid Snowflakes
+    snowflakes.forEach(s => {
+      if (s.layer === 2) return;
+      ctx.fillStyle = `rgba(240, 248, 255, ${s.alpha})`;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+
+  function drawMountainLayer(baseY, amp, freq, seed, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    for (let x = 0; x <= W + 40; x += 35) {
+      const h = Math.abs(Math.sin(x * freq + seed)) * amp + Math.cos(x * freq * 2.1 - seed) * (amp * 0.3);
+      ctx.lineTo(x, baseY - h);
+    }
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function drawOrbitRing() {
+    const { cx, cy, radius } = getRingMetrics();
+
+    // Subtle wind stream lines if wind is active
+    if (Math.abs(windForce) > 2) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(186, 230, 253, 0.12)';
+      ctx.lineWidth = 1.2;
+      for (let i = 0; i < 6; i++) {
+        const wy = cy - radius * 1.4 + i * (radius * 0.55);
+        const offset = ((globalTime * windForce * 6 + i * 90) % (radius * 3));
+        const sx = cx - radius * 1.5 + (windForce > 0 ? offset : radius * 3 - offset);
+        ctx.beginPath();
+        ctx.moveTo(sx, wy);
+        ctx.lineTo(sx + (windForce > 0 ? 34 : -34), wy);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Orbit guide circle
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.11)';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([4, 8]);
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawIceRect(ob, x, y, w, h) {
+    const depthY = 10; // 2.5D extrusion height
+
+    // 1. 2.5D Side/Bottom Extrusion Shadow
+    ctx.fillStyle = '#0c2340';
+    roundRect(ctx, x, y + depthY, w, h, 8);
+    ctx.fill();
+
+    // 2. Main Frosted Ice Body
+    const iceGrad = ctx.createLinearGradient(x, y, x, y + h);
+    iceGrad.addColorStop(0, '#bae6fd');
+    iceGrad.addColorStop(0.35, '#38bdf8');
+    iceGrad.addColorStop(1, '#0284c7');
+    ctx.fillStyle = iceGrad;
+    roundRect(ctx, x, y, w, h, 8);
+    ctx.fill();
+
+    // 3. Dynamic Colored Reflection from nearby Orbs
+    if (ob.glowCyan > 0.02 || ob.glowRuby > 0.02) {
+      ctx.save();
+      roundRect(ctx, x, y, w, h, 8);
+      ctx.clip();
+      if (ob.glowCyan > 0.02) {
+        ctx.fillStyle = `rgba(125, 211, 252, ${ob.glowCyan * 0.45})`;
+        ctx.fillRect(x, y, w, h);
+      }
+      if (ob.glowRuby > 0.02) {
+        ctx.fillStyle = `rgba(251, 113, 133, ${ob.glowRuby * 0.45})`;
+        ctx.fillRect(x, y, w, h);
+      }
+      ctx.restore();
+    }
+
+    // 4. Fluffy Snow Cap on Top
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath();
+    ctx.roundRect(x - 1, y - 2, w + 2, 9, [8, 8, 4, 4]);
+    ctx.fill();
+
+    // 5. Persistent Paint Splats from prior crashes
+    paintSplats.forEach(sp => {
+      if (!sp.isSpinner && sp.obId === ob.id) {
+        const sx = (ob.x || 0) + sp.relX;
+        const sy = ob.y + sp.relY;
+        ctx.fillStyle = sp.color;
+        ctx.beginPath();
+        ctx.arc(sx, sy, sp.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    });
+
+    // 6. Twinkling Christmas Fairy Lights along the block
+    if (ob.lights) {
+      ob.lights.forEach(lt => {
+        const lx = x + lt.t * w;
+        const ly = y + h * 0.56;
+        const twinkle = 0.55 + 0.45 * Math.sin(globalTime * 4.5 + lt.phase);
+        ctx.fillStyle = lt.color;
+        ctx.globalAlpha = twinkle;
+        ctx.beginPath();
+        ctx.arc(lx, ly, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      });
+    }
+  }
+
+  function drawSpinner(ob) {
+    const drawBar = (rot, barIdx) => {
+      ctx.save();
+      ctx.translate(ob.x, ob.y);
+      ctx.rotate(rot);
+
+      const hw = ob.len * 0.5;
+      const hh = ob.thick * 0.5;
+
+      // 2.5D shadow offset
+      ctx.fillStyle = '#0c2340';
+      roundRect(ctx, -hw, -hh + 7, ob.len, ob.thick, 8);
+      ctx.fill();
+
+      const grad = ctx.createLinearGradient(-hw, -hh, hw, hh);
+      grad.addColorStop(0, '#7dd3fc');
+      grad.addColorStop(0.5, '#e0f2fe');
+      grad.addColorStop(1, '#38bdf8');
+      ctx.fillStyle = grad;
+      roundRect(ctx, -hw, -hh, ob.len, ob.thick, 8);
+      ctx.fill();
+
+      // Persistent splats on spinner bar
+      paintSplats.forEach(sp => {
+        if (sp.isSpinner && sp.obId === ob.id && sp.barIdx === barIdx) {
+          ctx.fillStyle = sp.color;
+          ctx.beginPath();
+          ctx.arc(sp.localX, sp.localY, sp.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+
+      ctx.restore();
+    };
+
+    drawBar(ob.angle, 0);
+    drawBar(ob.angle + Math.PI * 0.5, 1);
+
+    // Golden ornament hub in center
+    ctx.fillStyle = '#ffd166';
+    ctx.beginPath();
+    ctx.arc(ob.x, ob.y, 11, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
+  function drawObstacles() {
+    const { cx, radius } = getRingMetrics();
+    obstacles.forEach(ob => {
+      if (ob.type === 'split') {
+        const leftW = Math.max(20, (cx - ob.gap) - (cx - radius * 2.2));
+        const leftX = cx - radius * 2.2;
+        const rightX = cx + ob.gap;
+        const rightW = radius * 2.2 - ob.gap;
+        drawIceRect(ob, leftX, ob.y, leftW, ob.h);
+        drawIceRect(ob, rightX, ob.y, rightW, ob.h);
+      } else if (ob.type === 'spinner') {
+        drawSpinner(ob);
+      } else {
+        drawIceRect(ob, ob.x, ob.y, ob.w, ob.h);
+      }
+    });
+  }
+
+  function drawCollectibles() {
+    collectibles.forEach(c => {
+      if (c.collected) return;
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.rotate(Math.sin(c.phase * 0.5) * 0.25);
+      const pulse = 1 + Math.sin(c.phase) * 0.12;
+      ctx.scale(pulse, pulse);
+
+      // Glow
+      const g = ctx.createRadialGradient(0, 0, 2, 0, 0, 22);
+      g.addColorStop(0, 'rgba(255, 209, 102, 0.65)');
+      g.addColorStop(1, 'rgba(255, 209, 102, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(0, 0, 22, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 4-point Christmas Bethlehem star
+      ctx.fillStyle = '#ffd166';
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const r = i % 2 === 0 ? c.r : c.r * 0.38;
+        const a = (i * Math.PI) / 4;
+        if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+        else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    });
+  }
+
+  function drawOrbsAndTrails() {
+    if (gameState === STATE.CRASHING) return;
+    const { cx, cy, radius, orbR } = getRingMetrics();
+
+    const drawTrail = (pts, color) => {
+      for (let i = pts.length - 1; i >= 1; i--) {
+        const t = 1 - i / pts.length;
+        ctx.strokeStyle = color;
+        ctx.globalAlpha = t * 0.42;
+        ctx.lineWidth = orbR * 1.45 * t;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(pts[i].x, pts[i].y);
+        ctx.lineTo(pts[i - 1].x, pts[i - 1].y);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    };
+
+    drawTrail(trails.cyan, ORB_COLORS.cyan.main);
+    drawTrail(trails.ruby, ORB_COLORS.ruby.main);
+
+    const drawBauble = (x, y, col) => {
+      // Outer aura
+      const aura = ctx.createRadialGradient(x, y, orbR * 0.2, x, y, orbR * 2.4);
+      aura.addColorStop(0, col.glow);
+      aura.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(x, y, orbR * 2.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Golden Christmas ornament cap
+      ctx.fillStyle = '#ffd166';
+      ctx.fillRect(x - orbR * 0.28, y - orbR - 3.5, orbR * 0.56, 4.5);
+
+      // 3D Spherical shading
+      const sphere = ctx.createRadialGradient(
+        x - orbR * 0.32, y - orbR * 0.35, orbR * 0.1,
+        x, y, orbR
+      );
+      sphere.addColorStop(0, col.light);
+      sphere.addColorStop(0.45, col.main);
+      sphere.addColorStop(1, col.dark);
+      ctx.fillStyle = sphere;
+      ctx.beginPath();
+      ctx.arc(x, y, orbR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Specular highlight
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+      ctx.beginPath();
+      ctx.ellipse(x - orbR * 0.32, y - orbR * 0.34, orbR * 0.24, orbR * 0.14, -0.6, 0, Math.PI * 2);
+      ctx.fill();
+    };
+
+    drawBauble(cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius, ORB_COLORS.cyan);
+    drawBauble(cx + Math.cos(angle + Math.PI) * radius, cy + Math.sin(angle + Math.PI) * radius, ORB_COLORS.ruby);
+  }
+
+  function drawForeground() {
+    // Particles
+    particles.forEach(p => {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.globalAlpha = p.alpha;
+      ctx.fillStyle = p.color;
+      if (p.shard) {
+        ctx.beginPath();
+        ctx.moveTo(0, -p.size);
+        ctx.lineTo(p.size * 0.8, p.size * 0.7);
+        ctx.lineTo(-p.size * 0.8, p.size * 0.7);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.arc(0, 0, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    });
+
+    // Floating score / near-miss popups
+    floatingTexts.forEach(ft => {
+      const a = Math.min(1, ft.life * 1.5);
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.font = '500 13px Montserrat, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = ft.color;
+      ctx.shadowColor = 'rgba(0,0,0,0.8)';
+      ctx.shadowBlur = 8;
+      ctx.fillText(ft.text, ft.x, ft.y);
+      ctx.restore();
+    });
+
+    // Foreground bokeh snowflakes for 2.5D depth
+    snowflakes.forEach(s => {
+      if (s.layer !== 2) return;
+      const g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r);
+      g.addColorStop(0, `rgba(255, 255, 255, ${s.alpha})`);
+      g.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+  }
+
+  // ==========================================
+  // MAIN ANIMATION LOOP
+  // ==========================================
+  hudStars.textContent = starsCollected;
+  let lastTs = performance.now();
+
+  function frame(ts) {
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+
+    update(dt);
+
+    ctx.save();
+    if (shakeIntensity > 0.1) {
+      const sx = (Math.random() - 0.5) * shakeIntensity;
+      const sy = (Math.random() - 0.5) * shakeIntensity;
+      ctx.translate(sx, sy);
+    }
+
+    drawBackground();
+    drawOrbitRing();
+    drawObstacles();
+    drawCollectibles();
+    drawOrbsAndTrails();
+    drawForeground();
+
+    ctx.restore();
+    requestAnimationFrame(frame);
+  }
+
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
