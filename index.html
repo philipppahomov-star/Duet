@@ -32,7 +32,7 @@
   }
 
   /* ==========================================
-     MINIMALIST APPLE/DUET HUD
+     MINIMALIST APPLE/DUET HUD (SINGLE-ROW MOBILE FIT)
      ========================================== */
   #ui-layer {
     position: fixed;
@@ -41,7 +41,7 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: 20px 24px;
+    padding: 14px 14px;
     z-index: 10;
   }
 
@@ -50,25 +50,48 @@
     justify-content: space-between;
     align-items: center;
     width: 100%;
-    gap: 12px;
+    gap: 6px;
+    flex-wrap: nowrap;
   }
 
   .hud-pill {
-    background: rgba(10, 22, 42, 0.58);
+    background: rgba(10, 22, 42, 0.62);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 999px;
-    padding: 8px 16px;
-    font-size: 12px;
+    padding: 7px 12px;
+    font-size: clamp(10px, 2.7vw, 12px);
     font-weight: 500;
-    letter-spacing: 1.6px;
+    letter-spacing: 1px;
     text-transform: uppercase;
-    color: rgba(240, 246, 252, 0.92);
+    color: rgba(240, 246, 252, 0.94);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex-shrink: 1;
+    min-width: 0;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  #hud-left {
+    max-width: 48vw;
+  }
+
+  #hud-progress {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .hud-actions {
     display: flex;
     align-items: center;
-    gap: 10px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    gap: 5px;
+    flex-shrink: 0;
   }
 
   .hud-accent {
@@ -78,23 +101,25 @@
 
   .icon-btn {
     pointer-events: auto;
-    background: rgba(10, 22, 42, 0.62);
+    background: rgba(10, 22, 42, 0.65);
     border: 1px solid rgba(255, 255, 255, 0.18);
     color: #f0f6fc;
-    height: 38px;
-    min-width: 38px;
-    padding: 0 12px;
+    height: 34px;
+    min-width: 34px;
+    padding: 0 10px;
     border-radius: 999px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 4px;
     cursor: pointer;
     transition: all 0.22s ease;
     font-family: 'Montserrat', sans-serif;
-    font-size: 12px;
+    font-size: clamp(10px, 2.6vw, 11px);
     font-weight: 500;
-    letter-spacing: 1px;
+    letter-spacing: 0.8px;
+    white-space: nowrap;
+    flex-shrink: 0;
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
   }
@@ -374,7 +399,7 @@
       <span>•</span>
       <span id="hud-progress">0%</span>
     </div>
-    <div style="display:flex; gap:8px; align-items:center;">
+    <div class="hud-actions">
       <div class="hud-pill" id="hud-right">
         <span>★ <span class="hud-accent" id="hud-stars">0</span></span>
         <span id="hud-combo-wrap" style="display:none;">• <span class="hud-accent" id="hud-combo">x1</span></span>
@@ -392,7 +417,7 @@
 </div>
 
 <div id="overlay">
-  <div class="title-badge">Winter Solstice v2</div>
+  <div class="title-badge">Winter Solstice v3</div>
   <h1>DUET</h1>
   <div class="subtitle">Синхронный танец двух рождественских огней сквозь ледяной лабиринт зимнего солнцестояния</div>
 
@@ -467,7 +492,7 @@
   }
 
   // ==========================================
-  // NEOCLASSICAL WINTER AMBIENT ENGINE (WEB AUDIO)
+  // LUSH POLYPHONIC WINTER AMBIENT ENGINE (WEB AUDIO)
   // ==========================================
   class NeoclassicalWinterAudio {
     constructor() {
@@ -482,39 +507,45 @@
       this.delayRight = null;
       this.progressionIdx = 0;
 
-      // 3 calm winter harmonic progressions (Felt Piano + Sub Bass + Crystal Bells)
+      // 3 rich winter ambient compositions:
+      // 1. СОН: Lydian nocturnal felt piano & warm Rhodes swells
+      // 2. СНЕГ: Minor 9th music box & velvet string pads
+      // 3. СИЯНИЕ: Floating harmonic celesta & aurora pads
       this.progressions = [
         {
           name: 'СОН',
+          stepMs: 540,
           chords: [
-            { bass: 65.41, pad: [130.81, 196.00, 246.94, 293.66], melody: [392.00, 493.88, 587.33, 659.25, 587.33, 493.88, 392.00, 329.63] }, // Cmaj9
-            { bass: 55.00, pad: [110.00, 164.81, 220.00, 246.94], melody: [329.63, 392.00, 493.88, 523.25, 493.88, 392.00, 329.63, 293.66] }, // Am9
-            { bass: 43.65, pad: [87.31, 130.81, 174.61, 220.00],  melody: [349.23, 440.00, 523.25, 659.25, 523.25, 440.00, 349.23, 329.63] }, // Fmaj7
-            { bass: 49.00, pad: [98.00, 146.83, 196.00, 246.94],  melody: [293.66, 392.00, 493.88, 587.33, 493.88, 392.00, 329.63, 293.66] }  // G6sus4
+            { bass: 65.41, pad: [130.81, 196.00, 246.94, 293.66, 369.99], motif: [493.88, 587.33, 739.99, 659.25, 587.33, 493.88, 392.00, 440.00], bell: 987.77 },
+            { bass: 55.00, pad: [110.00, 164.81, 220.00, 246.94, 329.63], motif: [392.00, 493.88, 587.33, 659.25, 587.33, 493.88, 392.00, 329.63], bell: 880.00 },
+            { bass: 43.65, pad: [87.31, 130.81, 174.61, 220.00, 261.63],  motif: [349.23, 440.00, 523.25, 659.25, 587.33, 523.25, 440.00, 392.00], bell: 1046.50 },
+            { bass: 49.00, pad: [98.00, 146.83, 196.00, 246.94, 329.63],  motif: [329.63, 392.00, 493.88, 587.33, 659.25, 587.33, 493.88, 392.00], bell: 1174.66 }
+          ]
+        },
+        {
+          name: 'СНЕГ',
+          stepMs: 560,
+          chords: [
+            { bass: 73.42, pad: [146.83, 220.00, 261.63, 329.63, 392.00], motif: [523.25, 659.25, 783.99, 659.25, 587.33, 523.25, 440.00, 392.00], bell: 1046.50 },
+            { bass: 58.27, pad: [116.54, 174.61, 220.00, 293.66, 349.23], motif: [440.00, 523.25, 659.25, 587.33, 523.25, 440.00, 349.23, 392.00], bell: 1174.66 },
+            { bass: 43.65, pad: [87.31, 130.81, 174.61, 220.00, 293.66],  motif: [392.00, 440.00, 523.25, 659.25, 587.33, 440.00, 392.00, 329.63], bell: 1318.51 },
+            { bass: 65.41, pad: [130.81, 196.00, 246.94, 293.66, 392.00], motif: [392.00, 493.88, 587.33, 783.99, 659.25, 587.33, 493.88, 440.00], bell: 987.77 }
           ]
         },
         {
           name: 'СИЯНИЕ',
+          stepMs: 580,
           chords: [
-            { bass: 73.42, pad: [146.83, 220.00, 261.63, 329.63], melody: [440.00, 523.25, 659.25, 783.99, 659.25, 523.25, 440.00, 392.00] }, // Dm9
-            { bass: 58.27, pad: [116.54, 174.61, 220.00, 293.66], melody: [349.23, 440.00, 587.33, 698.46, 587.33, 440.00, 349.23, 329.63] }, // Bbmaj7
-            { bass: 43.65, pad: [87.31, 130.81, 174.61, 220.00],  melody: [329.63, 440.00, 523.25, 659.25, 523.25, 440.00, 392.00, 349.23] }, // Fmaj7
-            { bass: 65.41, pad: [130.81, 196.00, 261.63, 293.66], melody: [392.00, 523.25, 587.33, 783.99, 659.25, 587.33, 523.25, 392.00] }  // Csus2
-          ]
-        },
-        {
-          name: 'ЗВЕЗДЫ',
-          chords: [
-            { bass: 82.41, pad: [164.81, 246.94, 293.66, 392.00], melody: [493.88, 587.33, 739.99, 783.99, 739.99, 587.33, 493.88, 440.00] }, // Em9
-            { bass: 65.41, pad: [130.81, 196.00, 246.94, 329.63], melody: [392.00, 493.88, 659.25, 783.99, 659.25, 493.88, 392.00, 369.99] }, // Cmaj7
-            { bass: 49.00, pad: [98.00, 146.83, 196.00, 246.94],  melody: [369.99, 440.00, 587.33, 739.99, 587.33, 440.00, 369.99, 329.63] }, // Gmaj7
-            { bass: 73.42, pad: [146.83, 220.00, 277.18, 329.63], melody: [329.63, 440.00, 554.37, 659.25, 554.37, 440.00, 329.63, 293.66] }  // Dadd9
+            { bass: 82.41, pad: [164.81, 246.94, 293.66, 369.99, 493.88], motif: [587.33, 739.99, 880.00, 739.99, 659.25, 587.33, 493.88, 440.00], bell: 1479.98 },
+            { bass: 65.41, pad: [130.81, 196.00, 246.94, 329.63, 392.00], motif: [493.88, 587.33, 739.99, 783.99, 739.99, 587.33, 493.88, 392.00], bell: 1318.51 },
+            { bass: 49.00, pad: [98.00, 146.83, 196.00, 246.94, 369.99],  motif: [440.00, 587.33, 659.25, 739.99, 659.25, 587.33, 440.00, 369.99], bell: 1174.66 },
+            { bass: 73.42, pad: [146.83, 220.00, 277.18, 329.63, 440.00], motif: [440.00, 554.37, 659.25, 739.99, 659.25, 554.37, 440.00, 369.99], bell: 1318.51 }
           ]
         }
       ];
     }
 
-    createHallImpulse(duration = 2.8, decay = 2.6) {
+    createHallImpulse(duration = 3.4, decay = 2.4) {
       const rate = this.ctx.sampleRate;
       const length = Math.floor(rate * duration);
       const impulse = this.ctx.createBuffer(2, length, rate);
@@ -522,7 +553,8 @@
         const data = impulse.getChannelData(ch);
         for (let i = 0; i < length; i++) {
           const env = Math.pow(1 - i / length, decay);
-          data[i] = (Math.random() * 2 - 1) * env;
+          // Smooth filtered stereo tail
+          data[i] = (Math.random() * 2 - 1) * env * 0.85;
         }
       }
       return impulse;
@@ -536,29 +568,40 @@
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       this.ctx = new AudioCtx();
 
+      // Master compressor for silky, non-clipping warmth
+      const compressor = this.ctx.createDynamicsCompressor();
+      compressor.threshold.value = -18;
+      compressor.knee.value = 24;
+      compressor.ratio.value = 3;
+      compressor.attack.value = 0.02;
+      compressor.release.value = 0.25;
+
       this.master = this.ctx.createGain();
-      this.master.gain.value = this.muted ? 0 : 0.42;
+      this.master.gain.value = this.muted ? 0 : 0.46;
 
-      // Procedural Concert Hall Convolver Reverb
+      //Lush Stereo Hall Reverb
       this.reverbNode = this.ctx.createConvolver();
-      this.reverbNode.buffer = this.createHallImpulse(2.9, 2.5);
+      this.reverbNode.buffer = this.createHallImpulse(3.4, 2.3);
+      const reverbFilter = this.ctx.createBiquadFilter();
+      reverbFilter.type = 'lowpass';
+      reverbFilter.frequency.value = 2200;
       const reverbGain = this.ctx.createGain();
-      reverbGain.gain.value = 0.42;
+      reverbGain.gain.value = 0.48;
 
-      // Stereo Ping-Pong Delay for Crystal Bells
+      // Stereo Ping-Pong Delay for Celesta & Felt Overtones
       this.delayLeft = this.ctx.createDelay(1.0);
       this.delayRight = this.ctx.createDelay(1.0);
-      this.delayLeft.delayTime.value = 0.38;
-      this.delayRight.delayTime.value = 0.57;
+      this.delayLeft.delayTime.value = 0.405;
+      this.delayRight.delayTime.value = 0.608;
 
       const fbLeft = this.ctx.createGain();
       const fbRight = this.ctx.createGain();
-      fbLeft.gain.value = 0.32;
-      fbRight.gain.value = 0.32;
+      fbLeft.gain.value = 0.34;
+      fbRight.gain.value = 0.34;
 
       const delayFilter = this.ctx.createBiquadFilter();
       delayFilter.type = 'lowpass';
-      delayFilter.frequency.value = 1450;
+      delayFilter.frequency.value = 1500;
 
       const merger = this.ctx.createChannelMerger(2);
       this.delayLeft.connect(fbLeft);
@@ -571,9 +614,12 @@
       merger.connect(delayFilter);
       delayFilter.connect(this.master);
 
-      this.reverbNode.connect(reverbGain);
+      this.reverbNode.connect(reverbFilter);
+      reverbFilter.connect(reverbGain);
       reverbGain.connect(this.master);
-      this.master.connect(this.ctx.destination);
+
+      this.master.connect(compressor);
+      compressor.connect(this.ctx.destination);
 
       this.startLoop();
     }
@@ -582,14 +628,16 @@
       this.init();
       this.progressionIdx = (this.progressionIdx + 1) % this.progressions.length;
       melodyLabel.textContent = this.progressions[this.progressionIdx].name;
-      this.playCrystalBell(880, 1.2, 0.045);
+      const chord = this.progressions[this.progressionIdx].chords[0];
+      this.playFeltPianoNote(chord.motif[0], 2.4, 0.08);
+      this.playCrystalBell(chord.bell, 1.8, 0.04);
     }
 
     toggleMute() {
       this.init();
       this.muted = !this.muted;
       if (this.master) {
-        this.master.gain.setTargetAtTime(this.muted ? 0 : 0.42, this.ctx.currentTime, 0.08);
+        this.master.gain.setTargetAtTime(this.muted ? 0 : 0.46, this.ctx.currentTime, 0.08);
       }
       btnAudio.textContent = this.muted ? '✕' : '♪';
       btnAudio.style.opacity = this.muted ? '0.55' : '1';
@@ -598,34 +646,34 @@
     startLoop() {
       if (this.isPlaying) return;
       this.isPlaying = true;
-      const stepMs = 520; // Calm ~58 BPM neoclassical winter tempo
       const tick = () => {
         if (!this.ctx) return;
+        const prog = this.progressions[this.progressionIdx];
         if (!this.muted && this.ctx.state === 'running') {
-          const prog = this.progressions[this.progressionIdx];
           const chordIdx = Math.floor(this.step / 8) % prog.chords.length;
           const noteIdx = this.step % 8;
           const chord = prog.chords[chordIdx];
 
-          // Trigger warm sub-bass & felt piano chord every 8 steps
+          // Every 8 steps: deep warm sub-bass + slow string pad swell
           if (noteIdx === 0) {
-            this.playSubBass(chord.bass, 4.1);
-            this.playFeltChord(chord.pad, 4.2);
+            this.playSubBass(chord.bass, 4.5);
+            this.playStringPadSwell(chord.pad, 4.6);
           }
 
-          // Gentle felt piano melody arpeggio
-          const freq = chord.melody[noteIdx];
+          // Expressive Felt Piano / Rhodes arpeggio with velocity phrasing
+          const freq = chord.motif[noteIdx];
           if (freq) {
-            this.playFeltPianoNote(freq, 2.4, noteIdx % 2 === 0 ? 0.085 : 0.06);
+            const vel = noteIdx === 0 ? 0.095 : (noteIdx === 3 ? 0.085 : (noteIdx % 2 === 0 ? 0.072 : 0.055));
+            this.playFeltPianoNote(freq, 2.6, vel);
           }
 
-          // Sparse high crystal chime on beats 2 and 6
-          if ((noteIdx === 2 || noteIdx === 6) && Math.random() > 0.25) {
-            this.playCrystalBell(freq * 2, 1.9, 0.032);
+          // Ethereal crystal celesta shimmer on off-beats
+          if (noteIdx === 3 || noteIdx === 6) {
+            this.playCrystalBell(chord.bell, 2.2, 0.032);
           }
         }
         this.step++;
-        this.timer = setTimeout(tick, stepMs);
+        this.timer = setTimeout(tick, prog.stepMs);
       };
       tick();
     }
@@ -633,21 +681,38 @@
     playSubBass(freq, duration) {
       const now = this.ctx.currentTime;
       const osc = this.ctx.createOscillator();
+      const over = this.ctx.createOscillator();
+      const filter = this.ctx.createBiquadFilter();
       const gain = this.ctx.createGain();
+
       osc.type = 'sine';
+      over.type = 'triangle';
       osc.frequency.setValueAtTime(freq, now);
+      over.frequency.setValueAtTime(freq * 2, now);
+
+      const overGain = this.ctx.createGain();
+      overGain.gain.value = 0.14;
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(240, now);
 
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(0.14, now + 0.65);
+      gain.gain.linearRampToValueAtTime(0.16, now + 0.75);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
-      osc.connect(gain);
+      osc.connect(filter);
+      over.connect(overGain);
+      overGain.connect(filter);
+      filter.connect(gain);
       gain.connect(this.master);
+
       osc.start(now);
+      over.start(now);
       osc.stop(now + duration + 0.05);
+      over.stop(now + duration + 0.05);
     }
 
-    playFeltChord(freqs, duration) {
+    playStringPadSwell(freqs, duration) {
       const now = this.ctx.currentTime;
       freqs.forEach((f, idx) => {
         const osc1 = this.ctx.createOscillator();
@@ -655,19 +720,20 @@
         const filter = this.ctx.createBiquadFilter();
         const gain = this.ctx.createGain();
 
-        // Warm detuned chorus felt-piano pad
         osc1.type = 'triangle';
         osc2.type = 'sine';
         osc1.frequency.setValueAtTime(f, now);
-        osc2.frequency.setValueAtTime(f, now);
-        osc1.detune.setValueAtTime(-5 + idx * 2, now);
-        osc2.detune.setValueAtTime(5 - idx * 2, now);
+        osc2.frequency.setValueAtTime(f * 1.002, now);
+        osc1.detune.setValueAtTime(-6 + idx * 2.5, now);
+        osc2.detune.setValueAtTime(6 - idx * 2.5, now);
 
         filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(480, now);
+        filter.frequency.setValueAtTime(360, now);
+        filter.frequency.linearRampToValueAtTime(620, now + duration * 0.45);
+        filter.frequency.linearRampToValueAtTime(340, now + duration);
 
         gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(0.036, now + 0.9);
+        gain.gain.linearRampToValueAtTime(0.034, now + 1.15);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
         osc1.connect(filter);
@@ -683,74 +749,97 @@
       });
     }
 
-    playFeltPianoNote(freq, duration = 2.2, volume = 0.08) {
+    playFeltPianoNote(freq, duration = 2.5, volume = 0.08) {
       const now = this.ctx.currentTime;
-      const oscA = this.ctx.createOscillator();
-      const oscB = this.ctx.createOscillator();
+      const oscMain = this.ctx.createOscillator();
+      const oscWarm = this.ctx.createOscillator();
+      const oscHammer = this.ctx.createOscillator();
       const filter = this.ctx.createBiquadFilter();
       const gain = this.ctx.createGain();
 
-      oscA.type = 'triangle';
-      oscB.type = 'sine';
-      oscA.frequency.setValueAtTime(freq, now);
-      oscB.frequency.setValueAtTime(freq * 0.5, now); // Subtle warm lower octave body
-      oscA.detune.setValueAtTime(3.5, now);
+      // Warm electric Rhodes + Felt Piano layering
+      oscMain.type = 'triangle';
+      oscWarm.type = 'sine';
+      oscHammer.type = 'sine';
 
-      const subGain = this.ctx.createGain();
-      subGain.gain.value = 0.28;
+      oscMain.frequency.setValueAtTime(freq, now);
+      oscWarm.frequency.setValueAtTime(freq * 0.5, now);
+      oscHammer.frequency.setValueAtTime(freq * 3, now);
 
-      // Soft felt hammer lowpass envelope
+      oscMain.detune.setValueAtTime(3.2, now);
+      oscWarm.detune.setValueAtTime(-2.5, now);
+
+      const warmGain = this.ctx.createGain();
+      warmGain.gain.value = 0.36;
+
+      // Soft felt hammer thump transient (lasts 45ms)
+      const hammerGain = this.ctx.createGain();
+      hammerGain.gain.setValueAtTime(0.08, now);
+      hammerGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+
       filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(920, now);
-      filter.frequency.exponentialRampToValueAtTime(340, now + duration);
+      filter.Q.value = 1.2;
+      filter.frequency.setValueAtTime(1150, now);
+      filter.frequency.exponentialRampToValueAtTime(320, now + duration);
 
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(volume, now + 0.045);
+      gain.gain.linearRampToValueAtTime(volume, now + 0.038);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
-      oscA.connect(filter);
-      oscB.connect(subGain);
-      subGain.connect(filter);
+      oscMain.connect(filter);
+      oscWarm.connect(warmGain);
+      warmGain.connect(filter);
+      oscHammer.connect(hammerGain);
+      hammerGain.connect(filter);
+
       filter.connect(gain);
-
       gain.connect(this.master);
-      gain.connect(this.reverbNode);
-
-      oscA.start(now);
-      oscB.start(now);
-      oscA.stop(now + duration + 0.05);
-      oscB.stop(now + duration + 0.05);
-    }
-
-    playCrystalBell(freq, duration = 1.6, volume = 0.045) {
-      const now = this.ctx.currentTime;
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, now);
-
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(volume, now + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-
-      osc.connect(gain);
       gain.connect(this.reverbNode);
       gain.connect(this.delayLeft);
 
-      osc.start(now);
-      osc.stop(now + duration + 0.05);
+      oscMain.start(now);
+      oscWarm.start(now);
+      oscHammer.start(now);
+      oscMain.stop(now + duration + 0.05);
+      oscWarm.stop(now + duration + 0.05);
+      oscHammer.stop(now + 0.07);
+    }
+
+    playCrystalBell(freq, duration = 2.0, volume = 0.035) {
+      const now = this.ctx.currentTime;
+      const osc1 = this.ctx.createOscillator();
+      const osc2 = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+
+      osc1.type = 'sine';
+      osc2.type = 'sine';
+      osc1.frequency.setValueAtTime(freq, now);
+      osc2.frequency.setValueAtTime(freq * 1.003, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(volume, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      osc1.connect(gain);
+      osc2.connect(gain);
+      gain.connect(this.reverbNode);
+      gain.connect(this.delayRight);
+
+      osc1.start(now);
+      osc2.start(now);
+      osc1.stop(now + duration + 0.05);
+      osc2.stop(now + duration + 0.05);
     }
 
     playStar() {
       if (!this.ctx || this.muted) return;
-      this.playCrystalBell(1046.50, 1.1, 0.065);
-      setTimeout(() => this.playCrystalBell(1318.51, 1.3, 0.055), 80);
+      this.playCrystalBell(1046.50, 1.2, 0.055);
+      setTimeout(() => this.playCrystalBell(1318.51, 1.4, 0.048), 80);
     }
 
     playNearMiss() {
       if (!this.ctx || this.muted) return;
-      this.playCrystalBell(783.99, 0.8, 0.04);
+      this.playCrystalBell(783.99, 0.85, 0.036);
     }
 
     playCrash() {
@@ -761,7 +850,7 @@
       osc.type = 'triangle';
       osc.frequency.setValueAtTime(125, now);
       osc.frequency.exponentialRampToValueAtTime(34, now + 0.42);
-      gain.gain.setValueAtTime(0.24, now);
+      gain.gain.setValueAtTime(0.22, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
       osc.connect(gain);
       gain.connect(this.master);
@@ -769,7 +858,7 @@
       osc.stop(now + 0.48);
 
       [1318.5, 1567.9, 1975.5].forEach((f, i) => {
-        setTimeout(() => this.playCrystalBell(f, 0.55, 0.03), i * 35);
+        setTimeout(() => this.playCrystalBell(f, 0.55, 0.028), i * 35);
       });
     }
 
@@ -788,7 +877,7 @@
       filter.frequency.value = 700;
 
       gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.07, now + 0.25);
+      gain.gain.linearRampToValueAtTime(0.065, now + 0.25);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
 
       osc.connect(filter);
@@ -802,7 +891,7 @@
       if (!this.ctx || this.muted) return;
       const notes = [523.25, 659.25, 783.99, 987.77, 1318.51];
       notes.forEach((f, i) => {
-        setTimeout(() => this.playFeltPianoNote(f, 2.2, 0.075), i * 120);
+        setTimeout(() => this.playFeltPianoNote(f, 2.3, 0.075), i * 120);
       });
     }
   }
@@ -883,7 +972,7 @@
   });
 
   // ==========================================
-  // 12 WINTER CHAPTERS (7 OBSTACLE TYPES)
+  // 12 WINTER CHAPTERS (FAIR, READABLE PATTERNS — NO SPINNERS)
   // ==========================================
   const STAGES = [
     {
@@ -952,15 +1041,17 @@
       ]
     },
     {
-      name: 'ГЛАВА VI • СНЕЖНАЯ МЕЛЬНИЦА',
-      quote: '«В центре вихря всегда царит спокойствие.»',
+      name: 'ГЛАВА VI • СНЕЖНЫЙ СЛАЛОМ',
+      quote: '«Плавный ритм превращает препятствия в танец.»',
       biome: 'aurora',
       speed: 260,
       wind: 0,
       build: (cx, r) => [
-        { type: 'spinner', x: cx, y: -420, len: r * 1.74, thick: 26, rotSpeed: 1.2, angle: 0, starX: cx, starY: -660 },
-        { type: 'split', gap: r * 0.92, y: -920, h: 34 },
-        { type: 'spinner', x: cx, y: -1380, len: r * 1.78, thick: 26, rotSpeed: -1.3, angle: 0.7, starX: cx, starY: -1620 }
+        { type: 'block', x: cx - r * 1.38, y: -340, w: r * 1.15, h: 34, starX: cx + r * 0.85, starY: -340 },
+        { type: 'block', x: cx + r * 0.23, y: -640, w: r * 1.15, h: 34, starX: cx - r * 0.85, starY: -640 },
+        { type: 'split', gap: r * 0.9, y: -980, h: 34 },
+        { type: 'double', cx, y: -1360, barW: r * 0.66, gap: r * 0.94, h: 34, starX: cx, starY: -1360 },
+        { type: 'center', x: cx - r * 0.46, y: -1720, w: r * 0.92, h: 36 }
       ]
     },
     {
@@ -986,7 +1077,8 @@
         { type: 'mover', cx, y: -360, w: r * 0.92, h: 34, range: r * 0.82, freq: 1.75, phase: 0, starX: cx, starY: -560 },
         { type: 'block', x: cx - r * 1.4, y: -760, w: r * 1.15, h: 34 },
         { type: 'block', x: cx + r * 0.25, y: -1080, w: r * 1.15, h: 34, starX: cx - r * 0.85, starY: -1080 },
-        { type: 'spinner', x: cx, y: -1520, len: r * 1.8, thick: 26, rotSpeed: 1.4, angle: 0.2 }
+        { type: 'split', gap: r * 0.86, y: -1460, h: 34 },
+        { type: 'center', x: cx - r * 0.46, y: -1820, w: r * 0.92, h: 36, starX: cx + r * 1.1, starY: -1820 }
       ]
     },
     {
@@ -998,8 +1090,8 @@
       build: (cx, r) => [
         { type: 'pulse', x: cx - r * 1.38, y: -340, w: r * 1.1, h: 34, pulseAmp: 0.25, starX: cx + r * 0.85, starY: -340 },
         { type: 'pulse', x: cx + r * 0.28, y: -680, w: r * 1.1, h: 34, pulseAmp: 0.25 },
-        { type: 'spinner', x: cx, y: -1120, len: r * 1.82, thick: 26, rotSpeed: -1.45, angle: 0, starX: cx, starY: -1360 },
-        { type: 'mover', cx, y: -1620, w: r * 0.95, h: 34, range: r * 0.84, freq: 1.85, phase: 1.1 }
+        { type: 'double', cx, y: -1080, barW: r * 0.68, gap: r * 0.92, h: 34, starX: cx, starY: -1080 },
+        { type: 'mover', cx, y: -1520, w: r * 0.95, h: 34, range: r * 0.84, freq: 1.85, phase: 1.1 }
       ]
     },
     {
@@ -1007,12 +1099,12 @@
       quote: '«Гармония рождается там, где стихии спорят.»',
       biome: 'blizzard',
       speed: 284,
-      wind: 28,
+      wind: 26,
       build: (cx, r) => [
         { type: 'center', x: cx - r * 0.45, y: -350, w: r * 0.9, h: 36, starX: cx + r * 1.15, starY: -350 },
         { type: 'double', cx, y: -740, barW: r * 0.68, gap: r * 0.92, h: 34 },
         { type: 'mover', cx, y: -1140, w: r * 0.95, h: 34, range: r * 0.8, freq: 1.85, phase: 0, starX: cx, starY: -1340 },
-        { type: 'spinner', x: cx, y: -1620, len: r * 1.82, thick: 26, rotSpeed: 1.48, angle: 0.4 }
+        { type: 'split', gap: r * 0.85, y: -1560, h: 36 }
       ]
     },
     {
@@ -1022,11 +1114,11 @@
       speed: 292,
       wind: 0,
       build: (cx, r) => [
-        { type: 'spinner', x: cx, y: -400, len: r * 1.82, thick: 26, rotSpeed: 1.5, angle: 0, starX: cx, starY: -640 },
-        { type: 'split', gap: r * 0.84, y: -900, h: 36 },
-        { type: 'pulse', x: cx - r * 0.45, y: -1280, w: r * 0.9, h: 36, pulseAmp: 0.26, starX: cx - r * 1.1, starY: -1280 },
-        { type: 'mover', cx, y: -1680, w: r * 0.96, h: 34, range: r * 0.85, freq: 1.95, phase: 0.5 },
-        { type: 'double', cx, y: -2040, barW: r * 0.7, gap: r * 0.9, h: 34 }
+        { type: 'block', x: cx - r * 1.38, y: -350, w: r * 1.15, h: 34, starX: cx + r * 0.85, starY: -350 },
+        { type: 'split', gap: r * 0.84, y: -740, h: 36 },
+        { type: 'pulse', x: cx - r * 0.45, y: -1140, w: r * 0.9, h: 36, pulseAmp: 0.26, starX: cx - r * 1.1, starY: -1140 },
+        { type: 'mover', cx, y: -1540, w: r * 0.96, h: 34, range: r * 0.85, freq: 1.95, phase: 0.5 },
+        { type: 'double', cx, y: -1920, barW: r * 0.7, gap: r * 0.9, h: 34 }
       ]
     },
     {
@@ -1038,10 +1130,10 @@
       build: (cx, r) => [
         { type: 'block', x: cx - r * 1.38, y: -340, w: r * 1.14, h: 34, starX: cx + r * 0.85, starY: -340 },
         { type: 'block', x: cx + r * 0.24, y: -660, w: r * 1.14, h: 34 },
-        { type: 'spinner', x: cx, y: -1080, len: r * 1.84, thick: 26, rotSpeed: -1.55, angle: 0.3, starX: cx, starY: -1320 },
-        { type: 'mover', cx, y: -1580, w: r * 0.95, h: 34, range: r * 0.85, freq: 2.0, phase: 0 },
-        { type: 'double', cx, y: -1960, barW: r * 0.7, gap: r * 0.9, h: 34, starX: cx, starY: -1960 },
-        { type: 'spinner', x: cx, y: -2380, len: r * 1.85, thick: 26, rotSpeed: 1.6, angle: 1.0 }
+        { type: 'split', gap: r * 0.84, y: -1020, h: 36, starX: cx, starY: -1020 },
+        { type: 'mover', cx, y: -1440, w: r * 0.95, h: 34, range: r * 0.85, freq: 2.0, phase: 0 },
+        { type: 'double', cx, y: -1840, barW: r * 0.7, gap: r * 0.9, h: 34, starX: cx, starY: -1840 },
+        { type: 'center', x: cx - r * 0.46, y: -2220, w: r * 0.92, h: 36 }
       ]
     }
   ];
@@ -1098,7 +1190,7 @@
 
   function generateFairyLights(item) {
     const palette = ['#ffd166', '#38bdf8', '#fb7185', '#4ade80'];
-    const count = item.type === 'spinner' ? 6 : 5;
+    const count = 5;
     return Array.from({ length: count }, (_, i) => ({
       t: (i + 0.5) / count,
       color: palette[(i + Math.floor(Math.random() * 4)) % palette.length],
@@ -1186,13 +1278,13 @@
 
     gameState = STATE.INTRO;
     introTimer = 1.0;
-    hudMode.textContent = 'БЕСКОНЕЧНОСТЬ';
-    hudProgress.textContent = '0 м';
+    hudMode.textContent = 'ВЬЮГА';
+    hudProgress.textContent = `0 М • ★ ${bestEndless} М`;
     showQuote('БЕСКОНЕЧНАЯ ВЬЮГА', '«Сколько огней ты сможешь провести сквозь ночную метель?»');
   }
 
   function spawnEndlessObstacle(cx, r) {
-    const types = ['blockL', 'blockR', 'center', 'split', 'double', 'mover', 'pulse', 'spinner'];
+    const types = ['blockL', 'blockR', 'center', 'split', 'double', 'mover', 'pulse'];
     const pick = types[Math.floor(Math.random() * types.length)];
     const y = endlessNextY;
     let item = { y, initialY: y, id: endlessCount++, nearMissed: false, glowCyan: 0, glowRuby: 0 };
@@ -1216,9 +1308,6 @@
       item = { ...item, type: 'mover', cx, w: r * 0.94, h: 34, range: r * 0.82, freq: 1.65 + Math.random() * 0.45, phase: Math.random() * Math.PI };
     } else if (pick === 'pulse') {
       item = { ...item, type: 'pulse', x: cx - r * 0.45, w: r * 0.9, h: 36, pulseAmp: 0.25 };
-    } else if (pick === 'spinner') {
-      item = { ...item, type: 'spinner', x: cx, len: r * 1.8, thick: 26, rotSpeed: (Math.random() > 0.5 ? 1 : -1) * 1.38, angle: Math.random() * Math.PI };
-      endlessNextY -= 110;
     }
 
     item.baseW = item.w || 0;
@@ -1373,31 +1462,6 @@
       dist: Math.hypot(dx, dy),
       closestX,
       closestY
-    };
-  }
-
-  function circleRotatedRectDist(cx, cy, bx, by, len, thick, rot) {
-    const dx = cx - bx;
-    const dy = cy - by;
-    const cos = Math.cos(-rot);
-    const sin = Math.sin(-rot);
-    const localX = dx * cos - dy * sin;
-    const localY = dx * sin + dy * cos;
-
-    const halfW = len * 0.5;
-    const halfH = thick * 0.5;
-    const clampedX = Math.max(-halfW, Math.min(localX, halfW));
-    const clampedY = Math.max(-halfH, Math.min(localY, halfH));
-    const dist = Math.hypot(localX - clampedX, localY - clampedY);
-
-    const wCos = Math.cos(rot);
-    const wSin = Math.sin(rot);
-    return {
-      dist,
-      closestX: bx + clampedX * wCos - clampedY * wSin,
-      closestY: by + clampedX * wSin + clampedY * wCos,
-      localX: clampedX,
-      localY: clampedY
     };
   }
 
@@ -1574,7 +1638,7 @@
         bestEndless = meters;
         localStorage.setItem('duet_v2_endless_best', bestEndless);
       }
-      hudProgress.textContent = `${meters} м • РЕКОРД ${bestEndless} м`;
+      hudProgress.textContent = `${meters} М • ★ ${bestEndless} М`;
     }
 
     const orbCyan = {
@@ -1618,8 +1682,6 @@
         const center = ob.x + ob.w * 0.5;
         ob.w = ob.baseW * scale;
         ob.x = center - ob.w * 0.5;
-      } else if (ob.type === 'spinner') {
-        ob.angle += ob.rotSpeed * dt;
       }
 
       let hit = null;
@@ -1661,19 +1723,6 @@
         else if (cR.dist < orbR - 1.5) hit = { orb: 'cyan', pt: cR };
         else if (rL.dist < orbR - 1.5) hit = { orb: 'ruby', pt: rL };
         else if (rR.dist < orbR - 1.5) hit = { orb: 'ruby', pt: rR };
-      } else if (ob.type === 'spinner') {
-        const c1 = circleRotatedRectDist(orbCyan.x, orbCyan.y, ob.x, ob.y, ob.len, ob.thick, ob.angle);
-        const c2 = circleRotatedRectDist(orbCyan.x, orbCyan.y, ob.x, ob.y, ob.len, ob.thick, ob.angle + Math.PI * 0.5);
-        const r1 = circleRotatedRectDist(orbRuby.x, orbRuby.y, ob.x, ob.y, ob.len, ob.thick, ob.angle);
-        const r2 = circleRotatedRectDist(orbRuby.x, orbRuby.y, ob.x, ob.y, ob.len, ob.thick, ob.angle + Math.PI * 0.5);
-
-        minDistCyan = Math.min(c1.dist, c2.dist);
-        minDistRuby = Math.min(r1.dist, r2.dist);
-
-        if (c1.dist < orbR - 1.5) hit = { orb: 'cyan', pt: c1, isSpinner: true, barIdx: 0 };
-        else if (c2.dist < orbR - 1.5) hit = { orb: 'cyan', pt: c2, isSpinner: true, barIdx: 1 };
-        else if (r1.dist < orbR - 1.5) hit = { orb: 'ruby', pt: r1, isSpinner: true, barIdx: 0 };
-        else if (r2.dist < orbR - 1.5) hit = { orb: 'ruby', pt: r2, isSpinner: true, barIdx: 1 };
       } else {
         const cRes = circleRectDist(orbCyan.x, orbCyan.y, ob.x, ob.y, ob.w, ob.h);
         const rRes = circleRectDist(orbRuby.x, orbRuby.y, ob.x, ob.y, ob.w, ob.h);
@@ -1711,30 +1760,17 @@
         hudComboWrap.style.display = 'none';
 
         // Store persistent paint splat relative to obstacle
-        if (ob.type === 'spinner') {
-          paintSplats.push({
-            obId: ob.id,
-            isSpinner: true,
-            barIdx: hit.barIdx,
-            localX: hit.pt.localX,
-            localY: hit.pt.localY,
-            color: col.main,
-            r: 8 + Math.random() * 5
-          });
-        } else {
-          const refX = ob.type === 'split' ? cx : (ob.type === 'double' ? ob.cx : (ob.x || 0));
-          paintSplats.push({
-            obId: ob.id,
-            isSpinner: false,
-            relX: hit.pt.closestX - refX,
-            relY: hit.pt.closestY - ob.y,
-            color: col.main,
-            r: 8 + Math.random() * 5
-          });
-        }
+        const refX = ob.type === 'split' ? cx : (ob.type === 'double' ? ob.cx : (ob.x || 0));
+        paintSplats.push({
+          obId: ob.id,
+          relX: hit.pt.closestX - refX,
+          relY: hit.pt.closestY - ob.y,
+          color: col.main,
+          r: 8 + Math.random() * 5
+        });
 
         gameState = STATE.EXPLODING;
-        stateTimer = 0.45; // 0.45s explosion freeze/particles before smooth 0.55s rewind
+        stateTimer = 0.45;
         return;
       }
 
@@ -1963,7 +1999,7 @@
     // Persistent Paint Splats from prior crashes
     const refX = splatRefX !== null ? splatRefX : (ob.x || 0);
     paintSplats.forEach(sp => {
-      if (!sp.isSpinner && sp.obId === ob.id) {
+      if (sp.obId === ob.id) {
         const sx = refX + sp.relX;
         const sy = ob.y + sp.relY;
         if (sx >= x - 6 && sx <= x + w + 6) {
@@ -1991,51 +2027,6 @@
     }
   }
 
-  function drawSpinner(ob) {
-    const drawBar = (rot, barIdx) => {
-      ctx.save();
-      ctx.translate(ob.x, ob.y);
-      ctx.rotate(rot);
-
-      const hw = ob.len * 0.5;
-      const hh = ob.thick * 0.5;
-
-      ctx.fillStyle = '#0c2340';
-      drawRoundRect(ctx, -hw, -hh + 7, ob.len, ob.thick, 8);
-      ctx.fill();
-
-      const grad = ctx.createLinearGradient(-hw, -hh, hw, hh);
-      grad.addColorStop(0, '#7dd3fc');
-      grad.addColorStop(0.5, '#e0f2fe');
-      grad.addColorStop(1, '#38bdf8');
-      ctx.fillStyle = grad;
-      drawRoundRect(ctx, -hw, -hh, ob.len, ob.thick, 8);
-      ctx.fill();
-
-      paintSplats.forEach(sp => {
-        if (sp.isSpinner && sp.obId === ob.id && sp.barIdx === barIdx) {
-          ctx.fillStyle = sp.color;
-          ctx.beginPath();
-          ctx.arc(sp.localX, sp.localY, sp.r, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      });
-
-      ctx.restore();
-    };
-
-    drawBar(ob.angle, 0);
-    drawBar(ob.angle + Math.PI * 0.5, 1);
-
-    ctx.fillStyle = '#ffd166';
-    ctx.beginPath();
-    ctx.arc(ob.x, ob.y, 11, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-  }
-
   function drawObstacles() {
     const { cx, radius } = getRingMetrics();
     obstacles.forEach(ob => {
@@ -2051,8 +2042,6 @@
         const rightX = ob.cx + ob.gap * 0.5;
         drawIceRect(ob, leftX, ob.y, ob.barW, ob.h, ob.cx);
         drawIceRect(ob, rightX, ob.y, ob.barW, ob.h, ob.cx);
-      } else if (ob.type === 'spinner') {
-        drawSpinner(ob);
       } else {
         drawIceRect(ob, ob.x, ob.y, ob.w, ob.h);
       }
